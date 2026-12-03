@@ -14,7 +14,7 @@
 	import { draftFromMessage } from "#lib/model/messaging/messages.ts";
 	import { profileMediaUrl } from "#lib/util/media.ts";
 	import { getConversationState } from "../conversation-state.svelte";
-	import { collectReceivedPhotos } from "./received-photos";
+	import { collectReceivedPhotos, findPhotoMessage } from "./received-photos";
 	import type { ReceivedPhoto } from "./received-photos";
 
 	// The reaction the double-tap on a message bubble sends, mirrored here so the
@@ -49,16 +49,15 @@
 						: profile.distance / 1000,
 			},
 			actions: {
-				onReply: (text: string, index: number) => {
-					const target = photos[index]?.message;
+				onReply: async (text: string, index: number) => {
+					const target = await messageFor(photos[index]);
 					if (target) conversationState.setReplyTo(target);
 					conversationState.send([
 						draftFromMessage({ type: "Text", body: { text } }),
 					]);
-					return Promise.resolve();
 				},
 				onReact: async (index: number) => {
-					const target = photos[index]?.message;
+					const target = await messageFor(photos[index]);
 					if (!target) return;
 					await conversationState.reactTo({
 						messageId: target.messageId,
@@ -69,19 +68,37 @@
 		};
 	}
 
+	async function messageFor(photo: ReceivedPhoto | undefined) {
+		if (!photo) return undefined;
+		photo.message ??=
+			conversationState.messages.find(
+				(m) => m.type === "Image" && m.body.mediaId === photo.mediaId,
+			) ??
+			(await findPhotoMessage(
+				{
+					conversationId: conversationState.conversationId,
+					profileId,
+					pageKey: conversationState.pageKey,
+				},
+				photo.mediaId,
+			).catch((error: unknown) => {
+				console.error(error);
+				return undefined;
+			}));
+		return photo.message;
+	}
+
 	let teardown: (() => void) | undefined;
 	let collecting = $state(false);
 
 	async function openReceivedPhotos() {
 		if (collecting) return;
 		collecting = true;
-		// The chat only holds the pages the user scrolled through, so scan the
-		// rest of the history for image messages. Only the photos are kept — the
-		// scanned messages are discarded rather than added to the chat.
-		const toastId =
-			conversationState.pageKey === null
-				? undefined
-				: toast.loading("Looking for received photos…");
+		// Only shown if the lookup is slow, e.g. when it falls back to a scan.
+		let toastId: string | number | undefined;
+		const slow = setTimeout(() => {
+			toastId = toast.loading("Looking for received photos…");
+		}, 400);
 		let receivedPhotos: ReceivedPhoto[];
 		try {
 			receivedPhotos = await collectReceivedPhotos({
@@ -98,6 +115,7 @@
 			return;
 		} finally {
 			collecting = false;
+			clearTimeout(slow);
 			if (toastId !== undefined) toast.dismiss(toastId);
 		}
 		if (receivedPhotos.length === 0) {
