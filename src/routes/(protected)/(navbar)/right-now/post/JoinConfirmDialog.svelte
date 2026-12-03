@@ -46,7 +46,7 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<fieldset disabled={ownPost.joining} class="contents">
-				<AlertDialog.Cancel size="lg" data-autofocus>
+				<AlertDialog.Cancel size="lg">
 					{t("common.actions.cancel")}
 				</AlertDialog.Cancel>
 				<AlertDialog.Action

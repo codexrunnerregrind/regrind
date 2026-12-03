@@ -106,8 +106,6 @@ export function attachPullInputs(
 	};
 
 	const onKeyDown = (event: KeyboardEvent) => {
-		if (!(event.target instanceof Node) || !target.contains(event.target))
-			return;
 		if (event.defaultPrevented) return;
 		if (!scrollKeysToward[position].has(event.key)) return;
 		if (consumesScrollKeys(event.target)) return;
@@ -133,7 +131,7 @@ export function attachPullInputs(
 	target.addEventListener("wheel", onWheel as EventListener, {
 		passive: true,
 	});
-	window.addEventListener("keydown", onKeyDown);
+	target.addEventListener("keydown", onKeyDown);
 	target.addEventListener("touchmove", noteTouch, { passive: true });
 	window.addEventListener("keydown", noteScrollKey, onWindowCapture);
 	window.addEventListener("keyup", noteScrollKey, onWindowCapture);
@@ -185,7 +183,7 @@ export function attachPullInputs(
 	return () => {
 		target.removeEventListener("scroll", onScroll);
 		target.removeEventListener("wheel", onWheel as EventListener);
-		window.removeEventListener("keydown", onKeyDown);
+		target.removeEventListener("keydown", onKeyDown);
 		target.removeEventListener("touchmove", noteTouch);
 		window.removeEventListener("keydown", noteScrollKey, onWindowCapture);
 		window.removeEventListener("keyup", noteScrollKey, onWindowCapture);

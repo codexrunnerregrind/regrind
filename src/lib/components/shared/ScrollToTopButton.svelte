@@ -21,7 +21,7 @@
 	}: {
 		container: HTMLElement | null;
 		text?: string;
-		onjump?: (jump: { keyboardFocused: boolean }) => void;
+		onjump?: () => void;
 		labeled?: boolean;
 		class?: import("svelte/elements").ClassValue;
 	} = $props();
@@ -62,10 +62,8 @@
 	function scrollToTop() {
 		const el = container;
 		if (!el) return;
-		const keyboardFocused =
-			document.activeElement?.matches(":focus-visible") ?? false;
 		atTop = true;
-		onjump?.({ keyboardFocused });
+		onjump?.();
 		jumpThenGlideToTop({ element: el });
 	}
 </script>

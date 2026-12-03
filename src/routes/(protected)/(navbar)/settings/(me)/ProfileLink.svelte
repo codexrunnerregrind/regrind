@@ -9,13 +9,7 @@
 	import { Skeleton } from "#lib/components/ui/skeleton/index.ts";
 	import { t } from "#lib/i18n/index.ts";
 
-	let {
-		id,
-		...attributes
-	}: { id: number } & Omit<
-		import("svelte/elements").HTMLAttributes<HTMLElement>,
-		"id"
-	> = $props();
+	let { id }: { id: number } = $props();
 
 	const myProfile = $derived(getProfile(id));
 	const myProfilePhotos = $derived(
@@ -23,7 +17,7 @@
 	);
 </script>
 
-<Item.Root variant="outline" {...attributes}>
+<Item.Root variant="outline">
 	{#snippet child({ props })}
 		<a
 			href="/profile/{id}"

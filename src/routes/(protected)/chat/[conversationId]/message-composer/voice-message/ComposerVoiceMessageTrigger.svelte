@@ -20,7 +20,7 @@
 			},
 		});
 	}}
-	class="focus-ring-icon ps-(--icon-start) [--icon-start:0px]"
+	class="ps-0"
 	{disabled}
 >
 	{#snippet icon({ ...props })}

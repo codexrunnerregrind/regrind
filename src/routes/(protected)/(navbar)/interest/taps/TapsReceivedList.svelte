@@ -5,10 +5,8 @@
 	import DataRefreshControl from "#lib/components/feedback/DataRefreshControl.svelte";
 	import ScrollToTopButton from "#lib/components/shared/ScrollToTopButton.svelte";
 	import Skeleton from "#lib/components/ui/skeleton/skeleton.svelte";
-	import { t } from "#lib/i18n/index.ts";
 	import { getTapsState } from "#lib/interest/taps-state.svelte.ts";
 	import { observeIntersection } from "#lib/util/observe-intersection.ts";
-	import { RovingFocusState } from "#lib/util/roving-focus-state.svelte.ts";
 	import { restoreScrollOnce } from "#lib/util/scroll-restore.svelte.ts";
 	import EmptyTapsList from "./EmptyTapsList.svelte";
 	import TapReceivedProfile from "./TapReceivedProfile.svelte";
@@ -17,18 +15,6 @@
 		$props();
 
 	const taps = untrack(() => getTapsState(ourProfileId));
-
-	const rows = new RovingFocusState({
-		keys: () => taps.taps.map(({ profileId }) => profileId),
-		orientation: "vertical",
-		cells: (item) => [
-			...item.querySelectorAll<HTMLElement>(
-				'[data-slot="profile-item-link"]',
-			),
-		],
-		consumeAtEdge: ["left", "right"],
-		openerScope: "/interest/taps",
-	});
 
 	$effect(() => {
 		if (active) return taps.attachView();
@@ -56,7 +42,7 @@
 	<div
 		bind:this={container}
 		data-slot="taps-scroller"
-		class="pull-scroller scroll-pt-header-clear-16 scroll-pb-nav-clear overscroll-x-auto"
+		class="pull-scroller overscroll-x-auto"
 		onscroll={() => (taps.scrollY = container?.scrollTop ?? 0)}
 	>
 		<div
@@ -76,23 +62,11 @@
 					/>
 				</div>
 			{:else}
-				{#if taps.taps.length > 0}
-					<div
-						role="grid"
-						aria-label={t("interest.tabs.taps")}
-						aria-rowcount={taps.hasMore ? -1 : undefined}
-						class="flex flex-col gap-1"
-						{@attach rows.container}
-					>
-						{#each taps.taps as tap (tap.profileId)}
-							<div role="row" {@attach rows.item(tap.profileId)}>
-								<TapReceivedProfile {tap} />
-							</div>
-						{/each}
-					</div>
+				{#each taps.taps as tap (tap.profileId)}
+					<TapReceivedProfile {tap} />
 				{:else}
 					<EmptyTapsList />
-				{/if}
+				{/each}
 				{#if taps.hasMore}
 					<div
 						class="h-0"
@@ -105,11 +79,5 @@
 			{/if}
 		</div>
 	</div>
-	<ScrollToTopButton
-		{container}
-		class="bottom-nav-clear"
-		onjump={({ keyboardFocused }) => {
-			if (keyboardFocused) void rows.focusFirst();
-		}}
-	/>
+	<ScrollToTopButton {container} class="bottom-nav-clear" />
 </div>

@@ -4,12 +4,9 @@
 
 	import * as Item from "#lib/components/ui/item/index.ts";
 	import { t } from "#lib/i18n/index.ts";
-
-	let attributes: import("svelte/elements").HTMLAttributes<HTMLElement> =
-		$props();
 </script>
 
-<Item.Root variant="outline" {...attributes}>
+<Item.Root variant="outline">
 	{#snippet child({ props })}
 		<a href="/settings/account" {...props}>
 			<Item.Media>

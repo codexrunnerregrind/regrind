@@ -1,8 +1,7 @@
 {
 	"grid": {
 		"a11y": {
-			"loadingMore": "Loading more profiles",
-			"loadingProfile": "Loading profile"
+			"loadingMore": "Loading more profiles"
 		},
 		"empty": {
 			"noProfiles": {
@@ -47,8 +46,7 @@
 	},
 	"quickFilters": {
 		"a11y": {
-			"allFilters": "All filters",
-			"toolbar": "Quick filters"
+			"allFilters": "All filters"
 		}
 	},
 	"filters": {
@@ -272,8 +270,7 @@
 		"a11y": {
 			"title": "Choose Location",
 			"description": "Drag the map to place the pin where you want to browse from.",
-			"locateMe": "Go to current location",
-			"results": "Places"
+			"locateMe": "Go to current location"
 		}
 	},
 	"location": {

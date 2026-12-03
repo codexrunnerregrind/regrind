@@ -1,9 +1,6 @@
 {
 	"layout": {
-		"selectConversation": "Select a conversation to start chatting",
-		"a11y": {
-			"resizeList": "Resize conversation list"
-		}
+		"selectConversation": "Select a conversation to start chatting"
 	},
 	"messagePreview": {
 		"album": "Album",
@@ -171,9 +168,6 @@
 				"unpin": "Unpin",
 				"mute": "Mute",
 				"unmute": "Unmute"
-			},
-			"a11y": {
-				"actions": "Conversation actions"
 			}
 		},
 		"selectionBar": {
@@ -208,8 +202,7 @@
 	"filters": {
 		"unread": "Unread",
 		"a11y": {
-			"favoritesOnly": "Favorites Only",
-			"toolbar": "Conversation filters"
+			"favoritesOnly": "Favorites Only"
 		}
 	},
 	"composer": {

@@ -39,7 +39,7 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<fieldset disabled={switching} class="contents">
-				<AlertDialog.Cancel data-autofocus="keyboard"
+				<AlertDialog.Cancel
 					>{t("common.actions.cancel")}</AlertDialog.Cancel
 				>
 				<Button

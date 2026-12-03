@@ -50,8 +50,7 @@
 	"navBar": {
 		"a11y": {
 			"navigation": "Main",
-			"me": "Me",
-			"sections": "Sections"
+			"me": "Me"
 		},
 		"tabs": {
 			"browse": "Browse",

@@ -49,9 +49,7 @@
 
 	type RefetchedVideo = { video: LightboxVideo; viewsLeft: number };
 
-	function play(event: MouseEvent & { currentTarget: HTMLElement }) {
-		if (player.status !== "idle") return;
-		if (event.detail > 0) event.currentTarget.blur();
+	function play() {
 		player = { status: "loading" };
 	}
 
@@ -158,9 +156,8 @@
 			},
 		]}
 		aria-label={t("chat.message.video.a11y.play")}
-		aria-disabled={player.status !== "idle"}
+		disabled={player.status !== "idle"}
 		onclick={play}
-		ondblclick={(event) => event.preventDefault()}
 		{@attach media.attach}
 	>
 		{@render bubbleContent()}

@@ -46,7 +46,7 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<fieldset disabled={busy} class="contents">
-				<AlertDialog.Cancel size="lg" data-autofocus>
+				<AlertDialog.Cancel size="lg">
 					{t("common.actions.cancel")}
 				</AlertDialog.Cancel>
 				<AlertDialog.Action

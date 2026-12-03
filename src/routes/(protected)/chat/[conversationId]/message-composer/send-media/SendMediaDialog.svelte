@@ -81,7 +81,7 @@
 			{/each}
 		</div>
 		<AlertDialog.Footer class="shrink-0">
-			<AlertDialog.Cancel size="lg" data-autofocus>
+			<AlertDialog.Cancel size="lg">
 				{t("common.actions.cancel")}
 			</AlertDialog.Cancel>
 			<AlertDialog.Action

@@ -53,7 +53,6 @@
 	const scrollerHooks = $derived(
 		active ? { "data-slot": "profile-scroller" } : { tabindex: -1 },
 	);
-	const showsBottomBar = $derived(profile !== null && !ourProfile);
 	const showsErrorScreen = $derived(
 		error !== null && (row === null || isUnviewableProfileError(error)),
 	);
@@ -90,8 +89,7 @@
 	{#if showsErrorScreen}
 		<main
 			inert={!active}
-			tabindex="-1"
-			class="flex size-full overflow-y-auto pb-(--nav-height) outline-none"
+			class="flex size-full overflow-y-auto pb-(--nav-height)"
 		>
 			{#if error instanceof BlockedProfileError}
 				<BlockedProfile
@@ -130,19 +128,14 @@
 			{...scrollerHooks}
 			class={[
 				"@container h-full overflow-x-hidden overflow-y-auto overscroll-contain overscroll-x-auto",
-				{
-					"[scrollbar-gutter:stable]": holdsStill,
-					"scroll-pb-nav-clear-above-safe-area": !showsBottomBar,
-					"scroll-pb-profile-bar-clear": showsBottomBar,
-				},
+				{ "[scrollbar-gutter:stable]": holdsStill },
 			]}
 			{@attach active && scrollsToTopOnStatusBarTap}
 		>
 			<main
 				inert={!active}
-				tabindex="-1"
 				data-refresh-content
-				class="relative mx-auto min-h-overscrollable w-full max-w-200 outline-none"
+				class="relative mx-auto min-h-overscrollable w-full max-w-200"
 			>
 				<div
 					data-slot="profile-photo-row"

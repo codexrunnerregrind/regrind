@@ -54,7 +54,7 @@ test("Shift-click on an interest tab still replaces the history entry", async ({
 	const atTaps = await historyDepth(page);
 
 	await page
-		.getByRole("tab", { name: "Views" })
+		.getByRole("link", { name: "Views" })
 		.click({ modifiers: ["Shift"] });
 
 	await expect(page).toHaveURL(/\/interest\/views$/);

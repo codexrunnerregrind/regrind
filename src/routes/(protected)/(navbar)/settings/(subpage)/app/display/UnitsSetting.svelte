@@ -5,16 +5,9 @@
 		setPreferences,
 	} from "#lib/app-data/preferences.svelte.ts";
 	import * as Item from "#lib/components/ui/item/index.ts";
-	import * as RadioGroup from "#lib/components/ui/radio-group/index.ts";
-	import { toggleVariants } from "#lib/components/ui/toggle/index.ts";
+	import * as ToggleGroup from "#lib/components/ui/toggle-group/index.ts";
 	import { t } from "#lib/i18n/index.ts";
-	import { cn } from "#lib/util/utils.ts";
 	import type { UnitSystem } from "#lib/util/units.ts";
-
-	const optionClass = cn(
-		toggleVariants({ variant: "outline" }),
-		"flex-1 shrink-0 justify-center rounded-none border-l-0 px-3 shadow-none first:rounded-l-[calc(var(--radius-2xl)_-_--spacing(4)_-_1px)] first:border-l last:rounded-r-[calc(var(--radius-2xl)_-_--spacing(4)_-_1px)] focus-visible:z-10 data-[state=checked]:bg-popover-foreground data-[state=checked]:text-popover",
-	);
 
 	let pending = $state<UnitSystem | null>(null);
 	const value = $derived(pending ?? preferencesSnapshot().units);
@@ -27,15 +20,14 @@
 			{t("settings.app.units.description")}
 		</Item.Description>
 	</Item.Content>
-	<RadioGroup.Root
-		orientation="horizontal"
-		loop
-		aria-label={t("settings.app.units.title")}
-		class="flex-row items-center rounded-[calc(var(--radius-2xl)_-_--spacing(4)_-_1px)]"
+	<ToggleGroup.Root
+		type="single"
+		variant="outline"
+		class="w-full"
 		bind:value={
 			() => value,
 			(next: string) => {
-				const units = next as UnitSystem;
+				const units = (next || "metric") as UnitSystem;
 				pending = units;
 				setPreferences({ units }).catch((error) => {
 					pending = null;
@@ -47,11 +39,17 @@
 			}
 		}
 	>
-		<RadioGroup.Item value="metric" class={optionClass}>
+		<ToggleGroup.Item
+			value="metric"
+			class="flex-1 justify-center rounded-l-[calc(var(--radius-2xl)_-_--spacing(4)_-_1px)]!"
+		>
 			{t("settings.app.units.metric")}
-		</RadioGroup.Item>
-		<RadioGroup.Item value="imperial" class={optionClass}>
+		</ToggleGroup.Item>
+		<ToggleGroup.Item
+			value="imperial"
+			class="flex-1 justify-center rounded-r-[calc(var(--radius-2xl)_-_--spacing(4)_-_1px)]!"
+		>
 			{t("settings.app.units.imperial")}
-		</RadioGroup.Item>
-	</RadioGroup.Root>
+		</ToggleGroup.Item>
+	</ToggleGroup.Root>
 </Item.Root>

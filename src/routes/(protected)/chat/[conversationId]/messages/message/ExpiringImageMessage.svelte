@@ -81,9 +81,7 @@
 		}
 	});
 
-	function openImage(event: MouseEvent & { currentTarget: HTMLElement }) {
-		if (imageState.status !== "idle") return;
-		if (event.detail > 0) event.currentTarget.blur();
+	function openImage() {
 		imageState =
 			cachedImage === null
 				? { status: "loading" }
@@ -179,8 +177,7 @@
 			},
 		]}
 		onclick={openImage}
-		ondblclick={(event) => event.preventDefault()}
-		aria-disabled={imageState.status !== "idle"}
+		disabled={imageState.status !== "idle"}
 		{@attach media.attach}
 	>
 		{@render bubbleContent()}

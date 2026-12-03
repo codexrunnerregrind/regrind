@@ -347,10 +347,9 @@ test("the scan compares credit rows that content-visibility skips below the fold
 		.last()
 		.evaluate(
 			(row) =>
-				row
-					.querySelector("p")
-					?.checkVisibility({ contentVisibilityAuto: true }) ===
-				false,
+				row.firstElementChild?.checkVisibility({
+					contentVisibilityAuto: true,
+				}) === false,
 		);
 
 	await recordEnglish(page);

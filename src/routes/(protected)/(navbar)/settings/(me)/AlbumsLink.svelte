@@ -11,12 +11,7 @@
 	import { t } from "#lib/i18n/index.ts";
 	import { proxyMediaUrl } from "#lib/util/media.ts";
 
-	let {
-		ourProfileId,
-		...attributes
-	}: {
-		ourProfileId: number;
-	} & import("svelte/elements").HTMLAttributes<HTMLElement> = $props();
+	let { ourProfileId }: { ourProfileId: number } = $props();
 
 	const myAlbums = untrack(() => getMyAlbumsState(ourProfileId));
 
@@ -32,7 +27,7 @@
 	void myAlbums.refresh();
 </script>
 
-<Item.Root variant="outline" {...attributes}>
+<Item.Root variant="outline">
 	{#snippet child({ props })}
 		<a
 			href="/settings/albums"

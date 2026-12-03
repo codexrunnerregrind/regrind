@@ -79,7 +79,7 @@ const routes: readonly RouteCase[] = [
 	{
 		route: "/(protected)/(navbar)/interest/views",
 		path: "/interest/views",
-		shows: '.photo-grid:has(> div a[href^="/profile/"])',
+		shows: '.photo-grid:has(> a[href^="/profile/"]):has(> div:not([data-slot="skeleton"]))',
 	},
 	{
 		route: "/(protected)/(navbar)/profile/[profileId]",

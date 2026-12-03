@@ -16,10 +16,6 @@
 		selectDisguise,
 	} from "#lib/platform/disguise.svelte.ts";
 	import { currentPlatform } from "#lib/platform/os.ts";
-	import {
-		gridColumns,
-		RovingFocusState,
-	} from "#lib/util/roving-focus-state.svelte.ts";
 
 	let { data }: import("./$types").PageProps = $props();
 
@@ -31,16 +27,6 @@
 	let pending = $state<DisguisePreset | null>(null);
 	let applying = $state(false);
 	let alertOpen = $state(false);
-	let presetGrid = $state<HTMLElement | null>(null);
-
-	const roving = new RovingFocusState({
-		keys: () => [original.id, ...disguisePresets().map(({ id }) => id)],
-		orientation: "grid",
-		columns: () => (presetGrid === null ? 1 : gridColumns(presetGrid)),
-		sectionStarts: () => [0, 1],
-		wrap: "rows",
-		restingKey: () => currentDisguise(),
-	});
 
 	const escapeKeydownBehavior = $derived(applying ? "ignore" : "close");
 
@@ -137,10 +123,9 @@
 	<button
 		type="button"
 		aria-pressed={selected}
-		aria-disabled={applying}
+		disabled={applying}
 		onclick={() => choose(choice)}
-		class="flex w-26 flex-col items-center gap-1.5 rounded-lg p-2 transition-colors aria-disabled:opacity-60 can-hover:hover:bg-muted"
-		{@attach roving.item(choice.id)}
+		class="flex w-26 flex-col items-center gap-1.5 rounded-lg p-2 transition-colors disabled:opacity-60 can-hover:hover:bg-muted"
 	>
 		<span
 			class={[
@@ -179,11 +164,9 @@
 <div
 	class="@container/disguise-choices mt-4 flex flex-col items-center gap-2"
 	data-slot="disguise-choices"
-	{@attach roving.container}
 >
 	{@render choiceButton(original)}
 	<div
-		bind:this={presetGrid}
 		class="grid w-fit grid-cols-3 gap-x-1 gap-y-2 @2xl/disguise-choices:grid-cols-6"
 	>
 		{#each disguisePresets() as choice (choice.id)}
@@ -203,7 +186,7 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<fieldset disabled={applying} class="contents">
-				<AlertDialog.Cancel size="lg" data-autofocus>
+				<AlertDialog.Cancel size="lg">
 					{t("common.actions.cancel")}
 				</AlertDialog.Cancel>
 				<AlertDialog.Action

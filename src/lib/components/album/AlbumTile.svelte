@@ -4,7 +4,6 @@
 	import VideoIcon from "phosphor-svelte/lib/VideoIcon";
 	import { expoOut } from "svelte/easing";
 	import { fade } from "svelte/transition";
-	import type { Attachment } from "svelte/attachments";
 
 	import MediaImage from "#lib/components/shared/MediaImage.svelte";
 	import SelectionOverlay from "#lib/components/shared/SelectionOverlay.svelte";
@@ -29,7 +28,6 @@
 		dimmed = false,
 		disabled = false,
 		clickable = true,
-		attach,
 		onclick,
 	}: {
 		album: MyAlbum;
@@ -40,7 +38,6 @@
 		dimmed?: boolean;
 		disabled?: boolean;
 		clickable?: boolean;
-		attach?: Attachment<HTMLElement>;
 		onclick?: () => void;
 	} = $props();
 
@@ -121,20 +118,17 @@
 
 {#if href === undefined}
 	<button
-		{@attach attach}
 		type="button"
 		data-slot="album-tile"
 		class={tileClass}
 		aria-pressed={selected}
-		aria-disabled={disabled}
-		onclick={() => {
-			if (!disabled) onclick?.();
-		}}
+		{disabled}
+		{onclick}
 	>
 		{@render body()}
 	</button>
 {:else}
-	<a {@attach attach} {href} data-slot="album-tile" class={tileClass}>
+	<a {href} data-slot="album-tile" class={tileClass}>
 		{@render body()}
 	</a>
 {/if}

@@ -96,7 +96,7 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<fieldset disabled={submitting} class="contents">
-				<AlertDialog.Cancel data-autofocus="keyboard"
+				<AlertDialog.Cancel
 					>{t("common.actions.close")}</AlertDialog.Cancel
 				>
 				<AlertDialog.Action

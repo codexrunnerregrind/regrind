@@ -245,11 +245,7 @@
 					{/if}
 					{t("common.actions.signOut")}
 				</Button>
-				<Button
-					onclick={tryAgain}
-					aria-busy={running === "tryAgain"}
-					data-autofocus="keyboard"
-				>
+				<Button onclick={tryAgain} aria-busy={running === "tryAgain"}>
 					{#if running === "tryAgain"}
 						<Spinner aria-hidden="true" />
 					{/if}

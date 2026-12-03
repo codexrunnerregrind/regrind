@@ -47,6 +47,7 @@
 
 	let contextMenuDialog: HTMLDialogElement | null = $state(null);
 	let contextMenuList: HTMLDivElement | null = $state(null);
+	let contextMenuItems: HTMLDivElement | null = $state(null);
 	let contextMenuListPosition = $state({ x: 0, y: 0 });
 	let liftedBox = $state(untrack(() => anchor.getBoundingClientRect()));
 	let pressStartedOnScrim = false;
@@ -80,11 +81,7 @@
 						alignmentAxis:
 							placement.startsWith("left") ||
 							placement.startsWith("right")
-								? -(
-										list.querySelector<HTMLElement>(
-											"[data-slot='context-menu-panel']",
-										)?.offsetTop ?? 0
-									)
+								? -(contextMenuItems?.offsetTop ?? 0)
 								: 0,
 					})),
 					flip({
@@ -108,20 +105,14 @@
 		});
 	});
 
-	function focusFirstShownItem(dialog: HTMLDialogElement) {
-		const items = dialog.querySelectorAll<HTMLElement>("[role='menuitem']");
-		[...items]
-			.find(
-				(item) =>
-					!("checkVisibility" in item) || item.checkVisibility(),
-			)
-			?.focus();
-	}
-
 	$effect(() => {
 		if (contextMenuDialog instanceof HTMLDialogElement) {
 			contextMenuDialog.showModal();
-			focusFirstShownItem(contextMenuDialog);
+			contextMenuDialog
+				.querySelector<HTMLElement>(
+					"[data-slot='context-menu-trigger']",
+				)
+				?.focus();
 		}
 	});
 </script>
@@ -146,11 +137,6 @@
 	onclose={(event) => {
 		if (event.currentTarget.isConnected) onClose();
 	}}
-	onkeydown={(event) => {
-		if (event.key !== "Tab") return;
-		event.preventDefault();
-		event.currentTarget.close();
-	}}
 >
 	<div
 		class="pointer-events-none absolute *:pointer-events-auto"
@@ -171,6 +157,8 @@
 		style:top="{contextMenuListPosition.y}px"
 	>
 		{@render header?.()}
-		{@render children?.()}
+		<div bind:this={contextMenuItems}>
+			{@render children?.()}
+		</div>
 	</div>
 </dialog>

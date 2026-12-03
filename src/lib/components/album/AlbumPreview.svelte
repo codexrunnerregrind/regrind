@@ -66,10 +66,7 @@
 		stableSignedUrl({ latest: coverUrl, loaded: loadedCoverUrl }),
 	);
 
-	function open(event: MouseEvent & { currentTarget: HTMLElement }) {
-		if (preview.status !== "idle") return;
-		if (!event.currentTarget.matches(":focus-visible"))
-			event.currentTarget.blur();
+	function open() {
 		preview = { status: "loading" };
 	}
 
@@ -173,7 +170,7 @@
 	<button
 		data-slot="album-preview"
 		class={[
-			"focus-ring-overlay relative",
+			"relative",
 			className,
 			contentClass,
 			{
@@ -183,7 +180,7 @@
 		]}
 		aria-label={accessibleLabel}
 		onclick={open}
-		aria-disabled={preview.status !== "idle"}
+		disabled={preview.status !== "idle"}
 		{@attach attach}
 	>
 		{@render content()}
