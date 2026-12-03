@@ -8,6 +8,29 @@
 	<string>ReGrind uses your camera for video calls.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>ReGrind uses your location to show where you are on the map and to share your location in chats.</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>org.opengrind.app.push-refresh</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>org.opengrind.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>opengrind</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>opengrind-notifications</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

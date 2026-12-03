@@ -1,4 +1,4 @@
-import { formatDistanceStrict } from "date-fns";
+import { formatDistanceStrict } from "date-fns/formatDistanceStrict";
 
 /** Static labels for shares that carry a type but no concrete expiry stamp. */
 const EXPIRATION_LABELS: Record<string, string> = {

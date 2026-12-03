@@ -207,9 +207,13 @@
 		"unsupported": "Notifications aren’t supported on this platform yet.",
 		"enable": "Enable notifications",
 		"mode": {
-			"fast": {
-				"title": "Fast Mode",
-				"description": "Use Google’s Firebase proprietary service to receive push notifications instantly."
+			"addon": {
+				"title": "FCM service add-on",
+				"description": "Receive Grindr notifications instantly through Firebase. Needs Google Play services or microG."
+			},
+			"relay": {
+				"title": "{{host}} + UnifiedPush",
+				"description": "Free, secure, private service by Open Grind. Needs a UnifiedPush app, such as ntfy."
 			},
 			"slow": {
 				"title": "Slow Mode",
@@ -228,9 +232,30 @@
 				"saveFailed": "Couldn’t save notification settings"
 			}
 		},
+		"consent": {
+			"title": "Turn on notifications?",
+			"body": "Open Grind’s server securely processes your Grindr notifications, which can reveal your sexual orientation. Turn notifications off anytime to withdraw consent.",
+			"privacyPolicy": "Privacy Policy",
+			"agree": "Agree and continue"
+		},
 		"addon": {
 			"title": "Install push notifications add-on",
 			"description": "To enable Fast Mode, install the Open Grind FCM service. It includes Google’s proprietary Firebase library and needs Google Play services or microG, so it isn’t installed by default."
+		},
+		"helper": {
+			"title": "Fast Mode",
+			"notInstalled": "Needs the Open Grind Notifications app",
+			"unavailable": "Not available in this build",
+			"off": "Get instant notifications through Open Grind Notifications",
+			"pairing": "Waiting for Open Grind Notifications",
+			"paired": "Delivered by Open Grind Notifications",
+			"missing": "Open Grind Notifications isn’t installed",
+			"actions": {
+				"turnOn": "Turn on",
+				"turnOff": "Turn off",
+				"pairAgain": "Pair again",
+				"turnOnAgain": "Turn on again"
+			}
 		}
 	},
 	"credits": {

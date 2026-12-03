@@ -10,6 +10,16 @@ readme = "../README.md"
 publish = false
 edition = "2021"
 
+[workspace]
+members = [
+	"crates/push-client",
+	"crates/push-gate",
+	"crates/push-helper-link",
+	"crates/push-store",
+	"crates/relay-protocol",
+	"crates/release-signature",
+]
+
 [lib]
 # The `_lib` suffix may seem redundant but it is necessary
 # to make the lib name unique and wouldn't conflict with the bin name.
@@ -32,6 +42,11 @@ private-api = []
 # foreground. Cargo unifies features across the whole build, so a plain
 # dependency would enable tracing in release too; it has to be opt-in.
 devtools = ["dep:tauri-plugin-devtools"]
+demo = []
+push-e2e = ["push-client/e2e-root"]
+
+[lints.clippy]
+disallowed_methods = "deny"
 
 [build-dependencies]
 cc = "1"
@@ -39,6 +54,11 @@ tauri-build = { version = "2", features = [] }
 
 [dev-dependencies]
 glob = "0.3"
+boring2 = "4.15.11"
+push-gate = { path = "crates/push-gate" }
+push-helper-link = { path = "crates/push-helper-link", features = ["test-support"] }
+push-store = { path = "crates/push-store", features = ["test-support"] }
+relay-protocol = { path = "crates/relay-protocol", features = ["test-support"] }
 tauri = { version = "2", features = ["test"] }
 tokio = { version = "1", features = ["net", "io-util", "rt-multi-thread", "test-util"] }
 
@@ -67,6 +87,7 @@ tauri-plugin-notification = "2"
 tracing = { version = "0.1", features = ["release_max_level_off"] }
 uuid = { version = "1", features = ["v4"] }
 sha2 = "0.10"
+push-client = { path = "crates/push-client" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 apple-native-keyring-store = { version = "1.0.1", features = ["keychain", "protected"], optional = true }
@@ -85,9 +106,17 @@ objc2-image-io = { version = "0.3", default-features = false, features = ["std",
 apple-native-keyring-store = { version = "1.0.1", features = ["keychain", "protected"] }
 tauri-plugin-haptics = "2"
 tauri-plugin-biometric = "2"
+boring2 = "4.15.11"
+push-client = { path = "crates/push-client" }
+push-gate = { path = "crates/push-gate" }
+push-helper-link = { path = "crates/push-helper-link" }
+push-store = { path = "crates/push-store" }
+relay-protocol = { path = "crates/relay-protocol" }
+tao = { version = "0.35", default-features = false }
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSBundle", "NSCalendar", "NSDate", "NSDateFormatter", "NSDictionary", "NSError", "NSFormatter", "NSItemProvider", "NSLocale", "NSNotification", "NSObjCRuntime", "NSOperation", "NSProcessInfo", "NSProgress", "NSRunLoop", "NSString", "NSURL", "NSUserDefaults", "NSValue"] }
 objc2-photos-ui = { version = "0.3", default-features = false, features = ["std", "PHPicker"] }
 objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "block2", "objc2-core-foundation", "UIAction", "UIAccessibility", "UIApplication", "UIBarButtonItem", "UIBarItem", "UIColor", "UIEvent", "UIFeedbackGenerator", "UIGeometry", "UIGestureRecognizer", "UIImpactFeedbackGenerator", "UIInterface", "UIMenuElement", "UINavigationController", "UINavigationItem", "UIPanGestureRecognizer", "UIPresentationController", "UIResponder", "UIScreen", "UIScreenEdgePanGestureRecognizer", "UIScrollView", "UISwipeGestureRecognizer", "UITouch", "UIView", "UIViewController", "UIViewControllerTransitionCoordinator", "UIWindow"] }
+objc2-user-notifications = { version = "0.3", default-features = false, features = ["std", "bitflags", "block2", "UNNotification", "UNNotificationResponse", "UNUserNotificationCenter"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-native-keyring-store = "1.1.0"
@@ -114,8 +143,7 @@ jni = "0.21"
 tauri-plugin-android-fs = "=28.2.2"
 
 [target.'cfg(any(target_os = "android", target_os = "linux", target_os = "macos", target_os = "windows"))'.dependencies]
-ed25519-dalek = { version = "2", default-features = false, features = ["alloc"] }
-blake2 = { version = "0.10", default-features = false }
+release-signature = { path = "crates/release-signature" }
 semver = "1"
 
 [target.'cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))'.dependencies]

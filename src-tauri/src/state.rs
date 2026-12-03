@@ -323,3 +323,18 @@ mod tests {
 		assert!(state.client_for(7).is_none());
 	}
 }
+
+#[cfg(target_os = "ios")]
+static APP: std::sync::OnceLock<tauri::AppHandle> = std::sync::OnceLock::new();
+
+#[cfg(target_os = "ios")]
+pub fn set_app(app: &tauri::AppHandle) {
+	let _ = APP.set(app.clone());
+}
+
+/// The active account's client, for code that runs outside a command.
+#[cfg(target_os = "ios")]
+pub fn shared() -> Option<grindr::GrindrClient> {
+	use tauri::Manager;
+	APP.get()?.try_state::<AppState>()?.client().ok()
+}

@@ -81,7 +81,6 @@ export function inboxFilterRequest(
 		return null;
 	return {
 		unreadOnly: active.includes("unread"),
-		chemistryOnly: false,
 		favoritesOnly: active.includes("favorites"),
 		rightNowOnly: active.includes("rightNow"),
 		onlineNowOnly: active.includes("online"),

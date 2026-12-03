@@ -61,7 +61,8 @@ Projects reference:
     ```
 
     - Run with `PUBLIC_ENABLE_BLUR_EFFECTS=1` to blur all avatars in the app.
-    - Run with `OPEN_GRIND_DEMO=1` to switch to SFW mock data.
+    - Run with `OPEN_GRIND_DEMO=1` to switch to SFW mock data. iOS builds also need `--features demo`, because Xcode runs cargo without `OPEN_GRIND_DEMO`.
+    - `bun dev:ios` runs `tauri ios dev` without the Nix shell's `DEVELOPER_DIR` and `SDKROOT` and adds `--features demo` under `OPEN_GRIND_DEMO=1`. Given no device, it picks the simulator `OG_SIMULATOR` names, if set.
     - `tauri android dev` launches `.MainActivity`, which is disabled while a discreet app icon is selected on the device. Switch back to the Open Grind icon first.
 
 ### Project structure
@@ -88,7 +89,7 @@ const securityHeaders = {
 	requireRealDeviceInfo: "true",
 	"L-Time-Zone": "Europe/Madrid",
 	"User-Agent":
-		"grindr3/26.24.0.195444;195444;Free;Android 13;Pixel 7;Google",
+		"grindr3/26.25.0.197500;197500;Free;Android 13;Pixel 7;Google",
 	"L-Device-Info":
 		"1fAf9fB2aFfd47Fd;GLOBAL;2;3543028095;2400x1080;a1b2c3d4-e5f6-7890-abcd-ef1234567890",
 	// modify L-Device-Info values randomly if you're getting ACCOUNT_BANNED at sign-in

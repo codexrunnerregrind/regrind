@@ -115,6 +115,15 @@ Embedded assets and CSP hashes are emitted in hash-map and `readdir` order. The 
 
 Backport of [tauri#16220](https://github.com/tauri-apps/tauri/pull/16220). **Delete when a tauri release ships `app > androidHostname`**, and move the host into `tauri.conf.json`. Until then these four crates, wry and tauri-codegen move together: tauri-codegen 2.7 already requires tauri-utils 2.10.
 
+`app > iosHostname` serves the iOS app from `tauri://<host>` instead of `tauri://localhost`, so the page host matches the Android origin and the associated domain. WKWebView refuses scheme handlers for `https`, so only the host changes.
+
+| Crate         | Change                                                                                                    |
+| ------------- | --------------------------------------------------------------------------------------------------------- |
+| `tauri-utils` | `AppConfig::ios_hostname`, validated as `AndroidHostname`.                                                |
+| `tauri`       | Move `tauri://localhost` URLs to the host, serve assets from it and trust only that exact origin for IPC. |
+
+Not a backport. **Keep it when the `app > androidHostname` hunks are deleted.**
+
 ## tauri-plugin-geolocation
 
 `play-services-location` put four proprietary Play Services AARs into the APK, and the plugin returned no fix at all without Play Services.
@@ -159,3 +168,23 @@ On iOS tao never reports a dropped window as destroyed, so Tauri keeps its label
 | `Cargo.toml`                      | Allow warnings, since a path dependency gets no `--cap-lints allow`.            |
 
 Not a backport: tao 0.37 still drops iOS windows silently. **Keep it.**
+
+tao's iOS app delegate has no remote notification methods, so APNs tokens and background pushes never reach the app. UIKit can cache which delegate methods exist, so they are added when the class is registered, not at runtime.
+
+| File                                           | Change                                                                                                |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `src/platform_impl/ios/view.rs`                | Register the token, registration failure and background push methods on the app delegate.             |
+| `src/platform_impl/ios/remote_notification.rs` | Forward them to the handler the app sets, and finish a background push with no data when none is set. |
+| `src/platform/ios.rs`                          | `RemoteNotification` and `set_remote_notification_handler`.                                           |
+
+Not a backport. **Keep it.**
+
+In scene mode tao drops the URLs that open the app on a cold start, and it gives the running app only a parsed `url::Url`. The app reads `opengrind://` links exactly as they were sent.
+
+| File                                | Change                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `src/platform_impl/ios/scene.rs`    | Pass `connectionOptions.URLContexts` and `scene:openURLContexts:` on, next to tao's own `Opened` event. |
+| `src/platform_impl/ios/open_url.rs` | Hand each `absoluteString` to the handler the app sets, and queue the URLs that arrive before it.      |
+| `src/platform/ios.rs`               | `set_open_url_handler`.                                                                                |
+
+Not a backport. **Keep it.**

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { formatDistanceStrict } from "date-fns";
+	import { formatDistanceStrict } from "date-fns/formatDistanceStrict";
 	import ChatIcon from "phosphor-svelte/lib/ChatIcon";
 
 	import { profileActivity } from "#lib/interest/profile-activity.svelte.ts";

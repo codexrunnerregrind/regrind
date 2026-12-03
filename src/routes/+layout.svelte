@@ -52,6 +52,7 @@
 	import { installTapRescue } from "#lib/platform/tap-rescue.ts";
 	import { installVoiceOverWatch } from "#lib/platform/voice-over.svelte.ts";
 	import { imagesHidden } from "#lib/privacy/image-privacy.svelte.ts";
+	import { watchHelperNotices } from "#lib/push/helper-notices.ts";
 	import { startAddonUpdateWatch } from "#lib/updates/addon.svelte.ts";
 	import { updatesSelfManaged } from "#lib/updates/capability.svelte.ts";
 	import { startUpdateWatch } from "#lib/updates/updates-manager.ts";
@@ -91,6 +92,7 @@
 		const releaseSidewaysWheel = installSidewaysWheel();
 		const releaseInAppLinks = keepLinksInApp();
 		const releaseAppLock = installAppLock();
+		const releaseHelperNotices = watchHelperNotices();
 		const releaseTapRescue = isIosPlatform()
 			? installTapRescue()
 			: () => {};
@@ -117,6 +119,7 @@
 			releaseSidewaysWheel();
 			releaseInAppLinks();
 			releaseAppLock();
+			releaseHelperNotices();
 			releaseTapRescue();
 		};
 	});

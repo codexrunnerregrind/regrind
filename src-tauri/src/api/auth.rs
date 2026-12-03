@@ -6,6 +6,12 @@ use crate::error::AppError;
 use crate::media::MediaProxy;
 use crate::state::AppState;
 
+#[cfg(test)]
+pub mod hidden_account;
+
+/// How long the iOS helper gets to delete an account's Grindr tokens on sign-out.
+const RELEASE_LIMIT: std::time::Duration = std::time::Duration::from_secs(20);
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SignInResult {
@@ -196,6 +202,11 @@ pub async fn sign_out(
 		super::accounts::account_add_cancel(state).await?;
 		return Ok(None);
 	};
+	let deadline = tokio::time::Instant::now() + RELEASE_LIMIT;
+	let ended = profile_id.to_string();
+	let _released =
+		super::push::helper::release_account(&app, Some(&ended), deadline)
+			.await;
 	media.forget_account(profile_id).await;
 	crate::upload::staged::discard_all(&app);
 	super::accounts::account_remove(app, state, profile_id).await

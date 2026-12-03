@@ -1136,6 +1136,48 @@
 			]
 		},
 		{
+			"id": "com.google.code.findbugs:jsr305",
+			"name": "com.google.code.findbugs:jsr305",
+			"ecosystem": "android",
+			"platform": "android",
+			"versions": [
+				"3.0.2"
+			],
+			"spdx": "Apache-2.0",
+			"url": "https://github.com/findbugsproject/findbugs",
+			"textHashes": [
+				"283ea6cc2997a1a7"
+			]
+		},
+		{
+			"id": "com.google.code.gson:gson",
+			"name": "com.google.code.gson:gson",
+			"ecosystem": "android",
+			"platform": "android",
+			"versions": [
+				"2.13.2"
+			],
+			"spdx": "Apache-2.0",
+			"url": "https://github.com/google/gson",
+			"textHashes": [
+				"283ea6cc2997a1a7"
+			]
+		},
+		{
+			"id": "com.google.crypto.tink:tink",
+			"name": "com.google.crypto.tink:tink",
+			"ecosystem": "android",
+			"platform": "android",
+			"versions": [
+				"1.23.0"
+			],
+			"spdx": "Apache-2.0",
+			"url": "https://github.com/tink-crypto/tink-java",
+			"textHashes": [
+				"283ea6cc2997a1a7"
+			]
+		},
+		{
 			"id": "com.google.errorprone:error_prone_annotations",
 			"name": "com.google.errorprone:error_prone_annotations",
 			"ecosystem": "android",
@@ -1374,6 +1416,20 @@
 			]
 		},
 		{
+			"id": "com.google.protobuf:protobuf-java",
+			"name": "com.google.protobuf:protobuf-java",
+			"ecosystem": "android",
+			"platform": "android",
+			"versions": [
+				"4.33.6"
+			],
+			"spdx": "BSD-3-Clause",
+			"url": "https://github.com/protocolbuffers/protobuf",
+			"textHashes": [
+				"95bc0839fe9ffb3b"
+			]
+		},
+		{
 			"id": "fastdoubleparser",
 			"name": "FastDoubleParser (shaded into jackson-core)",
 			"ecosystem": "android",
@@ -1405,7 +1461,7 @@
 			"ecosystem": "android",
 			"platform": "android",
 			"versions": [
-				"2.0.21"
+				"2.2.10"
 			],
 			"spdx": "Apache-2.0",
 			"url": "https://github.com/JetBrains/kotlin",
@@ -1521,6 +1577,20 @@
 			],
 			"spdx": "Apache-2.0",
 			"url": "https://jspecify.dev",
+			"textHashes": [
+				"283ea6cc2997a1a7"
+			]
+		},
+		{
+			"id": "org.unifiedpush.android:connector",
+			"name": "org.unifiedpush.android:connector",
+			"ecosystem": "android",
+			"platform": "android",
+			"versions": [
+				"3.3.5"
+			],
+			"spdx": "Apache-2.0",
+			"url": "https://codeberg.org/UnifiedPush/android-connector",
 			"textHashes": [
 				"283ea6cc2997a1a7"
 			]
@@ -2433,7 +2503,6 @@
 			"id": "apple-native-keyring-store",
 			"name": "apple-native-keyring-store",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"1.0.1"
 			],
@@ -2886,7 +2955,6 @@
 			"id": "block2",
 			"name": "block2",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"0.6.2"
 			],
@@ -3391,12 +3459,13 @@
 			"name": "const-oid",
 			"ecosystem": "rust",
 			"versions": [
-				"0.10.2"
+				"0.9.6, 0.10.2"
 			],
 			"spdx": "Apache-2.0 OR MIT",
 			"shipped": "MIT",
 			"url": "https://github.com/RustCrypto/formats",
 			"textHashes": [
+				"045a1c4f9aa0a307",
 				"ea753cf1e3ec3e02"
 			]
 		},
@@ -3419,7 +3488,7 @@
 			"name": "cookie",
 			"ecosystem": "rust",
 			"versions": [
-				"0.18.1"
+				"0.18.3"
 			],
 			"spdx": "MIT OR Apache-2.0",
 			"shipped": "MIT",
@@ -3432,7 +3501,6 @@
 			"id": "core-foundation",
 			"name": "core-foundation",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"0.9.4, 0.10.1"
 			],
@@ -3661,13 +3729,13 @@
 			"name": "curve25519-dalek",
 			"ecosystem": "rust",
 			"versions": [
-				"4.1.3"
+				"5.1.0"
 			],
 			"spdx": "BSD-3-Clause",
 			"shipped": "BSD-3-Clause",
 			"url": "https://github.com/dalek-cryptography/curve25519-dalek/tree/main/curve25519-dalek",
 			"textHashes": [
-				"82771e440a2341f4"
+				"75681f7a0b762fa3"
 			]
 		},
 		{
@@ -3790,12 +3858,13 @@
 			"name": "der",
 			"ecosystem": "rust",
 			"versions": [
-				"0.8.3"
+				"0.7.10, 0.8.3"
 			],
 			"spdx": "Apache-2.0 OR MIT",
 			"shipped": "MIT",
 			"url": "https://github.com/RustCrypto/formats",
 			"textHashes": [
+				"6b118915d98a1411",
 				"ea753cf1e3ec3e02"
 			]
 		},
@@ -3888,7 +3957,6 @@
 			"id": "dispatch2",
 			"name": "dispatch2",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"0.3.1"
 			],
@@ -4077,13 +4145,13 @@
 			"name": "ed25519",
 			"ecosystem": "rust",
 			"versions": [
-				"2.2.3"
+				"3.0.0"
 			],
 			"spdx": "Apache-2.0 OR MIT",
 			"shipped": "MIT",
-			"url": "https://github.com/RustCrypto/signatures/tree/master/ed25519",
+			"url": "https://github.com/RustCrypto/signatures",
 			"textHashes": [
-				"7d9f551458e84cf8"
+				"44280199f723689a"
 			]
 		},
 		{
@@ -4091,7 +4159,7 @@
 			"name": "ed25519-dalek",
 			"ecosystem": "rust",
 			"versions": [
-				"2.2.0"
+				"3.0.0"
 			],
 			"spdx": "BSD-3-Clause",
 			"shipped": "BSD-3-Clause",
@@ -4494,7 +4562,7 @@
 			"name": "form_urlencoded",
 			"ecosystem": "rust",
 			"versions": [
-				"1.2.2"
+				"1.2.3"
 			],
 			"spdx": "MIT OR Apache-2.0",
 			"shipped": "MIT",
@@ -5230,7 +5298,6 @@
 			"id": "hyper",
 			"name": "hyper",
 			"ecosystem": "rust",
-			"platform": "android",
 			"versions": [
 				"1.8.1"
 			],
@@ -5245,7 +5312,6 @@
 			"id": "hyper-util",
 			"name": "hyper-util",
 			"ecosystem": "rust",
-			"platform": "android",
 			"versions": [
 				"0.1.20"
 			],
@@ -5513,7 +5579,6 @@
 			"id": "iri-string",
 			"name": "iri-string",
 			"ecosystem": "rust",
-			"platform": "android",
 			"versions": [
 				"0.7.10"
 			],
@@ -6340,7 +6405,6 @@
 			"id": "objc2",
 			"name": "objc2",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"0.6.4"
 			],
@@ -6367,10 +6431,39 @@
 			]
 		},
 		{
+			"id": "objc2-cloud-kit",
+			"name": "objc2-cloud-kit",
+			"ecosystem": "rust",
+			"platform": "ios",
+			"versions": [
+				"0.3.2"
+			],
+			"spdx": "Zlib OR Apache-2.0 OR MIT",
+			"shipped": "MIT",
+			"url": "https://github.com/madsmtm/objc2",
+			"textHashes": [
+				"07c7993a082dd284"
+			]
+		},
+		{
+			"id": "objc2-core-data",
+			"name": "objc2-core-data",
+			"ecosystem": "rust",
+			"platform": "ios",
+			"versions": [
+				"0.3.2"
+			],
+			"spdx": "Zlib OR Apache-2.0 OR MIT",
+			"shipped": "MIT",
+			"url": "https://github.com/madsmtm/objc2",
+			"textHashes": [
+				"07c7993a082dd284"
+			]
+		},
+		{
 			"id": "objc2-core-foundation",
 			"name": "objc2-core-foundation",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"0.3.2"
 			],
@@ -6385,7 +6478,51 @@
 			"id": "objc2-core-graphics",
 			"name": "objc2-core-graphics",
 			"ecosystem": "rust",
-			"platform": "macos",
+			"versions": [
+				"0.3.2"
+			],
+			"spdx": "Zlib OR Apache-2.0 OR MIT",
+			"shipped": "MIT",
+			"url": "https://github.com/madsmtm/objc2",
+			"textHashes": [
+				"07c7993a082dd284"
+			]
+		},
+		{
+			"id": "objc2-core-image",
+			"name": "objc2-core-image",
+			"ecosystem": "rust",
+			"platform": "ios",
+			"versions": [
+				"0.3.2"
+			],
+			"spdx": "Zlib OR Apache-2.0 OR MIT",
+			"shipped": "MIT",
+			"url": "https://github.com/madsmtm/objc2",
+			"textHashes": [
+				"07c7993a082dd284"
+			]
+		},
+		{
+			"id": "objc2-core-location",
+			"name": "objc2-core-location",
+			"ecosystem": "rust",
+			"platform": "ios",
+			"versions": [
+				"0.3.2"
+			],
+			"spdx": "Zlib OR Apache-2.0 OR MIT",
+			"shipped": "MIT",
+			"url": "https://github.com/madsmtm/objc2",
+			"textHashes": [
+				"07c7993a082dd284"
+			]
+		},
+		{
+			"id": "objc2-core-text",
+			"name": "objc2-core-text",
+			"ecosystem": "rust",
+			"platform": "ios",
 			"versions": [
 				"0.3.2"
 			],
@@ -6400,7 +6537,6 @@
 			"id": "objc2-encode",
 			"name": "objc2-encode",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"4.1.0"
 			],
@@ -6415,7 +6551,6 @@
 			"id": "objc2-exception-helper",
 			"name": "objc2-exception-helper",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"0.1.1"
 			],
@@ -6430,7 +6565,6 @@
 			"id": "objc2-foundation",
 			"name": "objc2-foundation",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"0.3.2"
 			],
@@ -6445,7 +6579,21 @@
 			"id": "objc2-image-io",
 			"name": "objc2-image-io",
 			"ecosystem": "rust",
-			"platform": "macos",
+			"versions": [
+				"0.3.2"
+			],
+			"spdx": "Zlib OR Apache-2.0 OR MIT",
+			"shipped": "MIT",
+			"url": "https://github.com/madsmtm/objc2",
+			"textHashes": [
+				"07c7993a082dd284"
+			]
+		},
+		{
+			"id": "objc2-photos-ui",
+			"name": "objc2-photos-ui",
+			"ecosystem": "rust",
+			"platform": "ios",
 			"versions": [
 				"0.3.2"
 			],
@@ -6460,6 +6608,22 @@
 			"id": "objc2-quartz-core",
 			"name": "objc2-quartz-core",
 			"ecosystem": "rust",
+			"platform": "ios",
+			"versions": [
+				"0.3.2"
+			],
+			"spdx": "Zlib OR Apache-2.0 OR MIT",
+			"shipped": "MIT",
+			"url": "https://github.com/madsmtm/objc2",
+			"textHashes": [
+				"07c7993a082dd284"
+			]
+		},
+		{
+			"id": "objc2-ui-kit",
+			"name": "objc2-ui-kit",
+			"ecosystem": "rust",
+			"platform": "ios",
 			"versions": [
 				"0.3.2"
 			],
@@ -6474,7 +6638,6 @@
 			"id": "objc2-web-kit",
 			"name": "objc2-web-kit",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"0.3.2"
 			],
@@ -6824,7 +6987,7 @@
 			"name": "pin-project-lite",
 			"ecosystem": "rust",
 			"versions": [
-				"0.2.17"
+				"0.2.19"
 			],
 			"spdx": "Apache-2.0 OR MIT",
 			"shipped": "MIT",
@@ -6837,7 +7000,6 @@
 			"id": "pin-utils",
 			"name": "pin-utils",
 			"ecosystem": "rust",
-			"platform": "android",
 			"versions": [
 				"0.1.0"
 			],
@@ -7296,7 +7458,6 @@
 			"id": "reqwest",
 			"name": "reqwest",
 			"ecosystem": "rust",
-			"platform": "android",
 			"versions": [
 				"0.13.2"
 			],
@@ -7537,7 +7698,6 @@
 			"id": "security-framework",
 			"name": "security-framework",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"3.7.0"
 			],
@@ -7552,7 +7712,6 @@
 			"id": "security-framework-sys",
 			"name": "security-framework-sys",
 			"ecosystem": "rust",
-			"platform": "macos",
 			"versions": [
 				"2.17.0"
 			],
@@ -8845,7 +9004,6 @@
 			"id": "tower-http",
 			"name": "tower-http",
 			"ecosystem": "rust",
-			"platform": "android",
 			"versions": [
 				"0.6.8"
 			],
@@ -9145,7 +9303,7 @@
 			"name": "url",
 			"ecosystem": "rust",
 			"versions": [
-				"2.5.8"
+				"2.5.9"
 			],
 			"spdx": "MIT OR Apache-2.0",
 			"shipped": "MIT",
@@ -10352,6 +10510,10 @@
 			"text": "MIT License\n\nCopyright © 2024 OkaYu\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
 		},
 		{
+			"hash": "045a1c4f9aa0a307",
+			"text": "Copyright (c) 2020-2022 The RustCrypto Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE."
+		},
+		{
 			"hash": "055a1711063672c8",
 			"text": "MIT License\n\nCopyright (c) 2022 Chance Dinkins\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
 		},
@@ -10892,6 +11054,10 @@
 			"text": "The MIT License (MIT)\n\nCopyright (c) 2014 Mathijs van de Nes\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
 		},
 		{
+			"hash": "6b118915d98a1411",
+			"text": "Copyright (c) 2020-2023 The RustCrypto Project Developers\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE."
+		},
+		{
 			"hash": "6c1117dc530c1ffc",
 			"text": "MIT License\n\nCopyright (c) 2021-present Floating UI contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of\nthis software and associated documentation files (the \"Software\"), to deal in\nthe Software without restriction, including without limitation the rights to\nuse, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software is furnished to do so,\nsubject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS\nFOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR\nCOPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER\nIN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN\nCONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
 		},
@@ -10958,6 +11124,10 @@
 		{
 			"hash": "7554701d1e74fc43",
 			"text": "MIT License\n\nCopyright (c) 2023 Mykola Humanov\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n---\n\nThis project contains portions of code and architectural concepts originally \nderived from the \"nipper\" project (https://github.com/importcjj/nipper), \ndeveloped by Chen Jiaju, licensed under the MIT License and the Apache License 2.0 (dual licensed)."
+		},
+		{
+			"hash": "75681f7a0b762fa3",
+			"text": "Copyright (c) 2016-2021 isis agora lovecruft. All rights reserved.\nCopyright (c) 2016-2021 Henry de Valence. All rights reserved.\nCopyright (c) 2025-2026 The Beneficial AI Foundation. All rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are\nmet:\n\n1. Redistributions of source code must retain the above copyright\nnotice, this list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright\nnotice, this list of conditions and the following disclaimer in the\ndocumentation and/or other materials provided with the distribution.\n\n3. Neither the name of the copyright holder nor the names of its\ncontributors may be used to endorse or promote products derived from\nthis software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS\nIS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED\nTO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A\nPARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT\nHOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,\nSPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED\nTO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR\nPROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF\nLIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING\nNEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\nSOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 		},
 		{
 			"hash": "7593ea50d2d4010b",
@@ -11050,10 +11220,6 @@
 		{
 			"hash": "818df39e5cd52e83",
 			"text": "Copyright (c) 2014-2016 Simon Sapin\n\nPermission is hereby granted, free of charge, to any\nperson obtaining a copy of this software and associated\ndocumentation files (the \"Software\"), to deal in the\nSoftware without restriction, including without\nlimitation the rights to use, copy, modify, merge,\npublish, distribute, sublicense, and/or sell copies of\nthe Software, and to permit persons to whom the Software\nis furnished to do so, subject to the following\nconditions:\n\nThe above copyright notice and this permission notice\nshall be included in all copies or substantial portions\nof the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF\nANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED\nTO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A\nPARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT\nSHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY\nCLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION\nOF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR\nIN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER\nDEALINGS IN THE SOFTWARE."
-		},
-		{
-			"hash": "82771e440a2341f4",
-			"text": "Copyright (c) 2016-2021 isis agora lovecruft. All rights reserved.\nCopyright (c) 2016-2021 Henry de Valence. All rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are\nmet:\n\n1. Redistributions of source code must retain the above copyright\nnotice, this list of conditions and the following disclaimer.\n\n2. Redistributions in binary form must reproduce the above copyright\nnotice, this list of conditions and the following disclaimer in the\ndocumentation and/or other materials provided with the distribution.\n\n3. Neither the name of the copyright holder nor the names of its\ncontributors may be used to endorse or promote products derived from\nthis software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS\nIS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED\nTO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A\nPARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT\nHOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,\nSPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED\nTO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR\nPROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF\nLIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING\nNEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\nSOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE. \n\n========================================================================\n\nPortions of curve25519-dalek were originally derived from Adam Langley's\nGo ed25519 implementation, found at <https://github.com/agl/ed25519/>,\nunder the following licence:\n\n========================================================================\n\nCopyright (c) 2012 The Go Authors. All rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are\nmet:\n\n   * Redistributions of source code must retain the above copyright\nnotice, this list of conditions and the following disclaimer.\n   * Redistributions in binary form must reproduce the above\ncopyright notice, this list of conditions and the following disclaimer\nin the documentation and/or other materials provided with the\ndistribution.\n   * Neither the name of Google Inc. nor the names of its\ncontributors may be used to endorse or promote products derived from\nthis software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS \"AS\nIS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED\nTO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A\nPARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER\nOR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,\nEXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,\nPROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR\nPROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF\nLIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING\nNEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS\nSOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE."
 		},
 		{
 			"hash": "84b7e1b767becaf1",
@@ -11178,6 +11344,10 @@
 		{
 			"hash": "9599127e421e1659",
 			"text": "MIT License\n\nCopyright (c) 2018 Sam Rijs, Alex Crichton and contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE."
+		},
+		{
+			"hash": "95bc0839fe9ffb3b",
+			"text": "Copyright 2008 Google Inc.  All rights reserved.\n\nRedistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are\nmet:\n\n    * Redistributions of source code must retain the above copyright\nnotice, this list of conditions and the following disclaimer.\n    * Redistributions in binary form must reproduce the above\ncopyright notice, this list of conditions and the following disclaimer\nin the documentation and/or other materials provided with the\ndistribution.\n    * Neither the name of Google Inc. nor the names of its\ncontributors may be used to endorse or promote products derived from\nthis software without specific prior written permission.\n\nTHIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS\n\"AS IS\" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT\nLIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR\nA PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT\nOWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,\nSPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT\nLIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,\nDATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY\nTHEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT\n(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE\nOF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.\n\nCode generated by the Protocol Buffer compiler is owned by the owner\nof the input file used when generating it.  This code is not\nstandalone and requires a support library to be linked with it.  This\nsupport library is itself covered by the above license."
 		},
 		{
 			"hash": "988b2ce6b5e93eea",

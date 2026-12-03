@@ -40,6 +40,8 @@ mod pin_support;
 mod plugin_rejection;
 #[cfg(target_os = "ios")]
 mod presenting;
+#[cfg(target_os = "ios")]
+mod push_server;
 mod regional;
 #[cfg(test)]
 mod scratch_dir;
@@ -211,6 +213,9 @@ fn reseed_ios_page(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+	#[cfg(target_os = "ios")]
+	api::push::helper::register_refresh();
+
 	#[cfg(target_os = "linux")]
 	appearance::apply_environment_defaults();
 
@@ -221,7 +226,7 @@ pub fn run() {
 	let devtools = tauri_plugin_devtools::init();
 
 	let mut context = tauri::generate_context!();
-	context.config_mut().app.android_hostname = app_origin::android_hostname();
+	app_origin::serve_from_app_hostname(&mut context.config_mut().app);
 
 	let builder = tauri::Builder::default();
 
@@ -311,6 +316,10 @@ pub fn run() {
             api::accounts::account_remove,
             api::accounts::account_set_profile,
             api::recaptcha::mint_recaptcha_token,
+            api::push::helper::push_helper_state,
+            api::push::helper::push_helper_turn_on,
+            api::push::helper::push_helper_cancel,
+            api::push::helper::push_helper_turn_off,
             storage::storage_backend,
             api::rest::request,
             api::rest::fetch_external,
@@ -439,7 +448,7 @@ pub fn run() {
                     tauri::WebviewWindowBuilder::from_config(app.handle(), &window)?
                         .user_agent(&user_agent)
                         .on_navigation(|url| {
-                            app_origin::is_app_url(url, app_origin::SERVED_HOSTNAME)
+                            app_origin::is_app_url(url, app_origin::SERVED_ORIGIN)
                         });
                 #[cfg(any(target_os = "macos", target_os = "windows"))]
                 let builder = builder.disable_drag_drop_handler();
@@ -492,6 +501,11 @@ pub fn run() {
             // and starts the tasks that persist each account's secrets and carry
             // the active one's events to the frontend.
             api::accounts::restore_on_launch(app.handle());
+            #[cfg(target_os = "ios")]
+            {
+                state::set_app(app.handle());
+                api::push::helper::install(app.handle());
+            }
 
             Ok(())
         })
@@ -726,7 +740,7 @@ mod opener_scope_pins {
 			.map(|scope| scope["url"].as_str().unwrap())
 			.collect();
 		let android_origin =
-			format!("https://{}", crate::app_origin::ANDROID_HOSTNAME);
+			format!("https://{}", crate::app_origin::APP_HOSTNAME);
 		for origin in [
 			"http://tauri.localhost",
 			"https://tauri.localhost",

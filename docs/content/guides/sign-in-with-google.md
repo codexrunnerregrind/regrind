@@ -12,6 +12,8 @@ Starting with v0.1.0-beta.2 it's possible to authenticate if your account in Gri
 
 Just download the app and select “Sign in with Google” on the sign-in screen.
 
+On iPhone, Google's sign-in page opens in a sheet. To close it, tap “Cancel” or swipe it down.
+
 ## Android
 
 Google blocks its sign-in page inside apps, so you sign in with Google in the Open Grind Google OAuth app and paste the token into ReGrind.

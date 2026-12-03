@@ -103,6 +103,7 @@ pub fn spawn_ws_tasks(
 								kind: "Unauthorized".to_owned(),
 								attempts: 0,
 								transient: false,
+								profile_id: Some(profile_id),
 							},
 						)
 						.ok();
@@ -114,6 +115,7 @@ pub fn spawn_ws_tasks(
 							&app,
 							message,
 							kind.is_transient(),
+							Some(profile_id),
 						);
 					}
 					grindr::AuthEvent::RefreshRecovered => {
@@ -194,9 +196,11 @@ mod tests {
 
 	use super::*;
 
-	fn app_with_a_disconnected_client() -> tauri::App<MockRuntime> {
+	fn app_with_a_disconnected_client(
+		session: Option<grindr::Session>,
+	) -> tauri::App<MockRuntime> {
 		let client =
-			grindr::GrindrClient::new(grindr::DeviceInfo::generate(), None)
+			grindr::GrindrClient::new(grindr::DeviceInfo::generate(), session)
 				.expect("client");
 		let state = AppState::default();
 		// A client with no session, which is what a sign-in talks through.
@@ -210,7 +214,7 @@ mod tests {
 
 	#[tokio::test]
 	async fn a_command_sent_while_disconnected_fails_without_queueing() {
-		let app = app_with_a_disconnected_client();
+		let app = app_with_a_disconnected_client(None);
 		let sender = app.state::<AppState>().client().unwrap().ws_sender();
 		let free_before = sender.capacity();
 

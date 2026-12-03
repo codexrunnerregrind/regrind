@@ -15,10 +15,14 @@
 	import SettingsSwitchRow from "#lib/components/settings/SettingsSwitchRow.svelte";
 	import { notificationAccess } from "#lib/notifications/permission.svelte.ts";
 	import { push } from "#lib/notifications/push.svelte.ts";
+	import { isIosPlatform } from "#lib/platform/os.ts";
+	import { type HelperState, helperState } from "#lib/push/helper.ts";
+	import HelperFastModeSetting from "./HelperFastModeSetting.svelte";
 
 	let notifyMessages = $state(false);
 	let notifyTaps = $state(false);
 	let loaded = $state(false);
+	let helper = $state<HelperState | null>(null);
 
 	const access = $derived(notificationAccess.current);
 	// The OS is not going to deliver something the switches say is on. Both
@@ -37,6 +41,11 @@
 	const tapsLocked = $derived(withheld && !access.canPrompt && !access.taps);
 
 	onMount(() => {
+		if (isIosPlatform()) {
+			helperState()
+				.then((state) => (helper = state))
+				.catch(() => (helper = null));
+		}
 		(async () => {
 			const prefs = await getPreferences();
 			notifyMessages = prefs.notifyMessages;
@@ -121,6 +130,10 @@
 		<HandTapIcon weight="fill" />
 	{/snippet}
 </SettingsSwitchRow>
+
+{#if helper !== null && helper !== "notApplicable"}
+	<HelperFastModeSetting initialState={helper} />
+{/if}
 
 <!-- The switches above are ReGrind's own preference; these rows are the reasons
      a notification still never arrives. Without them the only clue was a line
