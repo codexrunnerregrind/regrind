@@ -2,7 +2,10 @@ import { isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { goto, invalidateAll } from "$app/navigation";
 
-import { clearAccountCaches } from "#lib/api/account-caches.ts";
+import {
+	changingAccount,
+	clearAccountCaches,
+} from "#lib/api/account-caches.ts";
 import {
 	type AccountSummary,
 	accountSummarySchema,
@@ -94,8 +97,10 @@ async function adoptAccount(profileId: number | null): Promise<void> {
  */
 export async function switchAccount(profileId: number): Promise<void> {
 	if (accountsState.active?.profileId === profileId) return;
-	await callMethod("account_switch", { profileId });
-	await adoptAccount(profileId);
+	await changingAccount(async () => {
+		await callMethod("account_switch", { profileId });
+		await adoptAccount(profileId);
+	});
 	await accountsState.reload();
 	await goto("/", { replace: true });
 }
@@ -113,13 +118,14 @@ export async function addAccount(): Promise<void> {
 
 /** Abandons an `addAccount` sign-in and returns to the account in use. */
 export async function cancelAddAccount(): Promise<void> {
-	await callMethod("account_add_cancel");
-	await accountsState.reload();
-	const restored = accountsState.active?.profileId ?? null;
-	await adoptAccount(restored);
-	await goto(restored === null ? "/auth/sign-in" : "/", {
-		replace: true,
+	const restored = await changingAccount(async () => {
+		await callMethod("account_add_cancel");
+		await accountsState.reload();
+		const active = accountsState.active?.profileId ?? null;
+		await adoptAccount(active);
+		return active;
 	});
+	await goto(restored === null ? "/auth/sign-in" : "/", { replace: true });
 }
 
 export function addAccountInProgress(): Promise<boolean> {
@@ -168,6 +174,11 @@ export async function accountSignedIn(profileId: number): Promise<void> {
  * that was the last one.
  */
 export async function removeAccount(profileId: number): Promise<void> {
+	const next = await changingAccount(() => leaveAccount(profileId));
+	await goto(next === null ? "/auth/sign-in" : "/", { replace: true });
+}
+
+async function leaveAccount(profileId: number): Promise<number | null> {
 	let next: number | null = null;
 	try {
 		next = await callMethod("account_remove", { profileId });
@@ -186,5 +197,5 @@ export async function removeAccount(profileId: number): Promise<void> {
 
 	await accountsState.reload();
 	await adoptAccount(next);
-	await goto(next === null ? "/auth/sign-in" : "/", { replace: true });
+	return next;
 }

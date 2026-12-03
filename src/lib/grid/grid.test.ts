@@ -26,7 +26,11 @@ vi.mock("#lib/entitlements/expiring-media-entitlement.ts", () => ({
 	awaitEntitlementGrant: awaitEntitlementGrantMock,
 }));
 
-import { clearAccountCaches } from "#lib/api/account-caches.ts";
+import {
+	AccountChangingError,
+	changingAccount,
+	clearAccountCaches,
+} from "#lib/api/account-caches.ts";
 import { resetNowForTesting, setNowForTesting } from "#lib/util/clock.ts";
 import {
 	getCachedProfile,
@@ -131,6 +135,17 @@ describe("getGrid", () => {
 		expect(getCascadeV4Mock).toHaveBeenCalledOnce();
 	});
 
+	it("stores a location the server does not have yet before the cascade", async () => {
+		await getGrid({ nearbyGeoHash: NEARBY });
+
+		expect(updateLocationMock).toHaveBeenCalledExactlyOnceWith({
+			geohash: NEARBY,
+		});
+		expect(updateLocationMock.mock.invocationCallOrder[0]).toBeLessThan(
+			getCascadeV4Mock.mock.invocationCallOrder[0] ?? 0,
+		);
+	});
+
 	it.each([
 		{ page: "a plain first page", query: {} },
 		{
@@ -138,6 +153,9 @@ describe("getGrid", () => {
 			query: { favorites: true, pageNumber: 1 },
 		},
 	])("leaves the stored location alone for $page", async ({ query }) => {
+		await getGrid({ nearbyGeoHash: NEARBY });
+		updateLocationMock.mockClear();
+		getCascadeV4Mock.mockClear();
 		await getGrid({ nearbyGeoHash: NEARBY, ...query });
 
 		expect(updateLocationMock).not.toHaveBeenCalled();
@@ -493,6 +511,45 @@ describe("cached profiles after the stored location moves", () => {
 
 		expect(clearProfileCachesMock).not.toHaveBeenCalled();
 		consoleError.mockRestore();
+	});
+});
+
+describe("getGrid during an account switch", () => {
+	beforeEach(() => {
+		getCascadeV4Mock
+			.mockReset()
+			.mockResolvedValue({ items: [], nextPage: null, shuffled: false });
+		awaitEntitlementGrantMock.mockResolvedValue(undefined);
+	});
+
+	it("never sends a query built for the account being left", async () => {
+		let finish!: () => void;
+		const switching = changingAccount(
+			() => new Promise<void>((resolve) => (finish = resolve)),
+		);
+		const stale = getGrid({ nearbyGeoHash: FAR });
+		clearAccountCaches();
+		finish();
+		await switching;
+		await expect(stale).rejects.toBeInstanceOf(AccountChangingError);
+		expect(getCascadeV4Mock).not.toHaveBeenCalled();
+	});
+
+	it("holds a query for the new account until the switch settles", async () => {
+		let finish!: () => void;
+		const switching = changingAccount(async () => {
+			clearAccountCaches();
+			await new Promise<void>((resolve) => (finish = resolve));
+		});
+		const fresh = getGrid({ nearbyGeoHash: NEARBY });
+		await Promise.resolve();
+		expect(getCascadeV4Mock).not.toHaveBeenCalled();
+		finish();
+		await switching;
+		await fresh;
+		expect(getCascadeV4Mock).toHaveBeenCalledWith({
+			nearbyGeoHash: NEARBY,
+		});
 	});
 });
 

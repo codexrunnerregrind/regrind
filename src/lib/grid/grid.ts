@@ -1,6 +1,12 @@
 import type z from "zod";
 
-import { registerAccountCache } from "#lib/api/account-caches.ts";
+import {
+	AccountChangingError,
+	accountEpoch,
+	accountSettled,
+	isAccountEpochCurrent,
+	registerAccountCache,
+} from "#lib/api/account-caches.ts";
 import { getCascadeV4 } from "#lib/api/browse/grid.ts";
 import { updateLocation } from "#lib/api/browse/location.ts";
 import { TtlCache } from "#lib/api/cache.ts";
@@ -91,14 +97,23 @@ function gridProfile({
 }
 
 export async function getGrid(query: Parameters<typeof getCascadeV4>[0]) {
+	const epoch = accountEpoch();
 	// Hold off until an in-flight handover has moved back, so this
 	// real-location request never lands mid-handover.
 	await awaitEntitlementGrant();
-	if (query.favorites && !query.pageNumber) {
+	// A query built before a switch carries the other account's location, and
+	// the cascade would store it on this one.
+	await accountSettled();
+	if (!isAccountEpochCurrent(epoch)) throw new AccountChangingError();
+	// The cascade answers from the location stored before it, so a moved one
+	// (or a fresh account) is stored first.
+	const moved = coarsenGeohash(query.nearbyGeoHash) !== storedGeohash;
+	if (!query.pageNumber && (query.favorites || moved)) {
 		await updateLocation({ geohash: query.nearbyGeoHash }).then(
 			() => recordStoredLocation(query.nearbyGeoHash),
 			(error: unknown) => console.error(error),
 		);
+		if (!isAccountEpochCurrent(epoch)) throw new AccountChangingError();
 	}
 	const response = await getCascadeV4(query);
 	if (!query.favorites) recordStoredLocation(query.nearbyGeoHash);

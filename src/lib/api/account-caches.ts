@@ -42,6 +42,40 @@ export function isAccountEpochCurrent(captured: number): boolean {
 	return captured === epoch;
 }
 
+export class AccountChangingError extends Error {
+	constructor() {
+		super("The account changed before the request went out");
+		this.name = "AccountChangingError";
+	}
+}
+
+let changing = 0;
+let settle: (() => void) | null = null;
+let settled: Promise<void> = Promise.resolve();
+
+/** Runs an account switch; grid requests wait until it settles. */
+export async function changingAccount<T>(work: () => Promise<T>): Promise<T> {
+	if (changing === 0)
+		settled = new Promise((resolve) => {
+			settle = resolve;
+		});
+	changing += 1;
+	try {
+		return await work();
+	} finally {
+		changing -= 1;
+		if (changing === 0) settle?.();
+	}
+}
+
+export function accountChanging(): boolean {
+	return changing > 0;
+}
+
+export function accountSettled(): Promise<void> {
+	return settled;
+}
+
 export function clearAccountCaches(): void {
 	epoch += 1;
 	for (const reset of resets) {

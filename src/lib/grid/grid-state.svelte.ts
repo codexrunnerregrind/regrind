@@ -1,7 +1,11 @@
 import { untrack } from "svelte";
 import type z from "zod";
 
-import { registerAccountCache } from "#lib/api/account-caches.ts";
+import {
+	accountChanging,
+	AccountChangingError,
+	registerAccountCache,
+} from "#lib/api/account-caches.ts";
 import { showErrorToast } from "#lib/api/error-toast.ts";
 import {
 	genderFilterFlag,
@@ -230,7 +234,7 @@ class GridState {
 		keepLoadedPages?: boolean;
 	} = {}): Promise<void> {
 		const geohash = this.#geohash ?? getActiveGeohashSnapshot();
-		if (!geohash || this.refreshing) return;
+		if (!geohash || this.refreshing || accountChanging()) return;
 		this.#geohash = geohash;
 		this.refreshing = true;
 		this.refreshFailed = false;
@@ -398,7 +402,11 @@ class GridState {
 			this.error = null;
 			this.loading = false;
 		} catch (err) {
-			if (this.#generation.isStale(generation)) return;
+			if (
+				this.#generation.isStale(generation) ||
+				err instanceof AccountChangingError
+			)
+				return;
 			console.error(err);
 			this.loading = false;
 			if (this.refreshing) this.refreshFailed = true;
