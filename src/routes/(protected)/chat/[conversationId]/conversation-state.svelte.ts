@@ -9,7 +9,6 @@ import { markConversationAsRead } from "#lib/api/messaging/conversations.ts";
 import {
 	ConversationUnavailableError,
 	reactToMessage,
-	sendMessage,
 } from "#lib/api/messaging/messages.ts";
 import { getPreferences } from "#lib/app-data/preferences.svelte.ts";
 import {
@@ -43,6 +42,7 @@ import {
 	recordMediaViewsInPlace,
 	unsendInPlace,
 } from "./optimistic-edits";
+import { sendBeforeSuspending } from "./outgoing-messages";
 import { ReadReceiptQueue } from "./read-receipts";
 
 export type { OptimisticMessage };
@@ -479,7 +479,7 @@ export class ConversationState {
 			// A region-gated refusal grants and sends again, unseen.
 			const toUserId = this.profile!.profileId;
 			const sent = await withRegionGrant(() =>
-				sendMessage({ toUserId, message, replyToMessageId }),
+				sendBeforeSuspending({ toUserId, message, replyToMessageId }),
 			);
 			if (this.#destroyed) return;
 			const msg = this.messages.find((m) => m.messageId === tempId);

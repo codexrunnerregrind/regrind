@@ -129,6 +129,7 @@ pub(super) fn lookup_answer(
 		Ok(Registration::Registering) => LookupAnswer::Registering,
 		Ok(Registration::Rejected) => LookupAnswer::Rejected,
 		Err(PushError::Gone) => LookupAnswer::Gone,
+		Err(PushError::Paused) => LookupAnswer::Paused,
 		Err(PushError::CredentialRejected) => LookupAnswer::CredentialRejected,
 		Err(PushError::Verification(VerificationFailure::DigestNotAllowed)) => {
 			LookupAnswer::Outdated
@@ -420,6 +421,7 @@ mod tests {
 	#[test]
 	fn a_missing_record_and_a_refused_credential_stay_apart() {
 		assert_eq!(lookup_answer(Err(PushError::Gone)), LookupAnswer::Gone);
+		assert_eq!(lookup_answer(Err(PushError::Paused)), LookupAnswer::Paused);
 		assert_eq!(
 			lookup_answer(Err(PushError::CredentialRejected)),
 			LookupAnswer::CredentialRejected
