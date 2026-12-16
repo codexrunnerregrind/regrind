@@ -395,8 +395,8 @@ describe("checkTranslation", () => {
 	);
 
 	it.each([
-		["fr", { photos_one: "Une photo" }, "photos_one", "count"],
-		["pt-BR", { photos_one: "Uma foto" }, "photos_one", "count"],
+		["fr", { shared_one: "Photo de {{name}}" }, "shared_one", "count"],
+		["pt-BR", { shared_one: "Foto de {{name}}" }, "shared_one", "count"],
 		["fr", { photos_many: "Un million de photos" }, "photos_many", "count"],
 		["de", { shared_one: "Ein Foto geteilt" }, "shared_one", "name"],
 		["ar", { photos_few: "بضع صور" }, "photos_few", "count"],
@@ -411,6 +411,7 @@ describe("checkTranslation", () => {
 
 	it.each([
 		["de", { photos_one: "Ein Foto" }, []],
+		["fr", { photos_one: "Une photo" }, []],
 		[
 			"ru",
 			{ photos_one: "Одно фото" },
@@ -508,6 +509,20 @@ describe("checkTranslation", () => {
 		expect(
 			check({ ...partial, photos_many: "{{count}} фото" }),
 		).toMatchObject({ translated: 3, total: 6 });
+	});
+
+	it("counts a message allowed to stay in English unless half translated", () => {
+		const count = (json: unknown) =>
+			checkTranslation({
+				locale: "ru",
+				files: [sourceFile(json)],
+				source,
+				offered: [SOURCE_LOCALE, "ru"],
+				englishAllowed: new Set(["ns.plain", "ns.photos"]),
+			}).translated;
+		expect(count({})).toBe(2);
+		expect(count({ plain: "Архив" })).toBe(2);
+		expect(count({ photos_one: "{{count}} фото" })).toBe(1);
 	});
 
 	it.each([

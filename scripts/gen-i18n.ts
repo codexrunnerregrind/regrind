@@ -1,4 +1,4 @@
-import { globSync, readdirSync, rmdirSync, rmSync } from "node:fs";
+import { readdirSync, rmdirSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import { SOURCE_LOCALE } from "../src/lib/i18n/syntax";
@@ -22,6 +22,7 @@ import {
 	renderDesktopTexts,
 	renderMatcherCases,
 } from "./i18n/desktop-strings";
+import { readEnglishAllowed } from "./i18n/english-allowed";
 import {
 	checkIosManifest,
 	IOS_INFO_PLIST,
@@ -32,7 +33,12 @@ import {
 	renderPlistStrings,
 	withPlistStrings,
 } from "./i18n/ios-strings";
-import { LOCALES, readLocaleFiles, SHIPPED } from "./i18n/locale-files";
+import {
+	ENGLISH_ALLOWED,
+	LOCALES,
+	readLocaleFiles,
+	SHIPPED,
+} from "./i18n/locale-files";
 import {
 	GRADLE_PROPERTIES,
 	INFO_PLIST,
@@ -52,6 +58,7 @@ import {
 	checkTranslation,
 	collectMessages,
 } from "./i18n/source-messages";
+import { posixGlob } from "./lib/posix-glob";
 
 const ROOT = path.join(import.meta.dir, "..");
 
@@ -63,11 +70,21 @@ const catalogs = readLocaleFiles(LOCALES);
 const source = catalogs.get(SOURCE_LOCALE) ?? [];
 const offered = [...catalogs.keys()];
 const { messages, errors } = collectMessages(source);
+const englishAllowed = readEnglishAllowed({
+	text: await Bun.file(ENGLISH_ALLOWED).text(),
+	messages: new Set(messages.map(({ key }) => key)),
+});
 const reports = [...catalogs]
 	.filter(([locale]) => locale !== SOURCE_LOCALE)
 	.map(([locale, files]) => ({
 		locale,
-		...checkTranslation({ locale, files, source, offered }),
+		...checkTranslation({
+			locale,
+			files,
+			source,
+			offered,
+			englishAllowed: englishAllowed.keys,
+		}),
 	}));
 
 for (const { locale, warnings, translated, total } of reports) {
@@ -95,12 +112,12 @@ const readText = (file: string) =>
 
 const readFiles = (pattern: string) =>
 	Promise.all(
-		globSync(pattern, { cwd: path.join(ROOT, ANDROID_RES) })
-			.sort()
-			.map(async (relative) => {
+		posixGlob(pattern, { cwd: path.join(ROOT, ANDROID_RES) }).map(
+			async (relative) => {
 				const file = `${ANDROID_RES}/${relative}`;
 				return { file, text: await readText(file) };
-			}),
+			},
+		),
 	);
 
 const infoPlist = withBundleLocalizations({
@@ -193,6 +210,7 @@ const problems = [
 		allowed: ALLOWED_PLURAL_PLACEHOLDERS,
 	}),
 	...reports.flatMap((report) => report.errors),
+	...englishAllowed.errors,
 	...shipped.errors,
 	...android.errors,
 	...desktop.errors,
@@ -268,11 +286,9 @@ const iosFiles = iosDrift({
 	translated: iosStrings,
 	existing: new Map(
 		await Promise.all(
-			globSync(`${IOS_LOCALIZATIONS}/*.lproj/InfoPlist.strings`, {
+			posixGlob(`${IOS_LOCALIZATIONS}/*.lproj/InfoPlist.strings`, {
 				cwd: ROOT,
-			})
-				.sort()
-				.map(async (file) => [file, await readText(file)] as const),
+			}).map(async (file) => [file, await readText(file)] as const),
 		),
 	),
 	release,

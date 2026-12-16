@@ -19,10 +19,10 @@
 <Button
 	variant="ghost"
 	size="lg"
-	class="h-11 flex-1 justify-start rounded-composer bg-muted px-4.5 hover:bg-muted"
+	class="h-11 min-w-0 flex-1 justify-start rounded-composer bg-muted px-4.5 hover:bg-muted"
 	href="/chat/{conversationId}"
 >
-	<span class="text-sm font-normal text-ink3"
+	<span class="truncate text-sm font-normal text-ink3"
 		>{t("common.chat.writeMessage")}</span
 	>
 </Button>

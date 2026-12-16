@@ -96,7 +96,7 @@ function gridProfile({
 	};
 }
 
-export async function getGrid(query: Parameters<typeof getCascadeV4>[0]) {
+export async function loadCascade(query: Parameters<typeof getCascadeV4>[0]) {
 	const epoch = accountEpoch();
 	// Hold off until an in-flight handover has moved back, so this
 	// real-location request never lands mid-handover.
@@ -117,6 +117,11 @@ export async function getGrid(query: Parameters<typeof getCascadeV4>[0]) {
 	}
 	const response = await getCascadeV4(query);
 	if (!query.favorites) recordStoredLocation(query.nearbyGeoHash);
+	return response;
+}
+
+export async function getGrid(query: Parameters<typeof getCascadeV4>[0]) {
+	const response = await loadCascade(query);
 	const items: GridProfile[] = [];
 	const outOfOrderIds: number[] = [];
 	const topPicks: GridProfile[] = [];

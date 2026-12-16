@@ -324,6 +324,8 @@
 	--radius-plate: 7px;
 	/* A "For you" card. */
 	--radius-pick: 10px;
+	--text-5xl: calc(3rem * var(--text-scale, 1));
+	--text-6xl: calc(3.75rem * var(--text-scale, 1));
 
 	--spacing-avatar: 37.5px;
 	--spacing-list-rail: var(--list-rail);
@@ -387,12 +389,12 @@
 }
 
 /* .photo-grid column-count thresholds, queried against the nearest
-   @container/photo-grid ancestor. Values are the former viewport breakpoints
-   (360/640/768/1024/1280) minus 2rem page padding (p-4) so full-page grids
-   keep the same column counts (modulo a classic scrollbar's width, which
+   @container/photo-grid ancestor. Values are viewport widths
+   (320/640/768/1024/1280) minus 2rem page padding (p-4) so full-page grids
+   change their column counts there (modulo a classic scrollbar's width, which
    viewport queries included but a container's content box does not). */
 @theme {
-	--container-grid3: 328px;
+	--container-grid3: 288px;
 	--container-grid4: 608px;
 	--container-grid5: 736px;
 	--container-grid6: 992px;
@@ -409,13 +411,39 @@
 	--container-gaymoji8: 672px;
 }
 
+/* 1rem as the system's text size draws it: 16px, or 32px with text at 200%.
+   Icons grow half as fast, so they still fit the boxes around them. */
+@property --text-rem {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: 16px;
+}
+
 @layer base {
 	* {
 		@apply border-border outline-ring/50;
 	}
 	body {
 		@apply bg-background text-foreground;
-		font-size: calc(1rem * var(--text-scale, 1));
+		font-size: var(--text-base);
+		--text-rem: calc(1lh / 1.5);
+		--icon-unit: max(--spacing(1), --spacing(0.5) + var(--text-rem) / 8);
+		--control-growth: max(
+			0px,
+			var(--text-rem) * 1.25 + --spacing(2) - --spacing(9)
+		);
+		--composer-line-height: max(
+			--spacing(11),
+			var(--text-rem) * 1.25 + --spacing(5.5)
+		);
+		--chat-header-height: max(
+			--spacing(19),
+			var(--text-rem) * 2.75 + --spacing(2)
+		);
+	}
+	svg,
+	[data-slot="checkbox"] {
+		--spacing: var(--icon-unit);
 	}
 	html {
 		@apply font-sans;
@@ -943,8 +971,38 @@ textarea,
 @utility pb-nav-clear {
 	padding-bottom: calc(0.5rem + var(--content-pb) + var(--bar-content-gap));
 }
+@utility scroll-pb-nav-clear {
+	scroll-padding-bottom: calc(
+		0.5rem + var(--content-pb) + var(--bar-content-gap)
+	);
+}
+@utility scroll-pb-nav-clear-above-safe-area {
+	scroll-padding-bottom: calc(
+		0.5rem + var(--nav-height) + var(--bar-content-gap)
+	);
+}
+@utility scroll-pb-save-bar-clear {
+	scroll-padding-bottom: calc(
+		0.5rem + var(--content-pb) + var(--bar-content-gap) + --spacing(15) +
+			var(--control-growth)
+	);
+}
+@utility scroll-pb-profile-bar-clear {
+	scroll-padding-bottom: calc(
+		0.5rem + var(--nav-height) + var(--bar-content-gap) + --spacing(16)
+	);
+}
 @utility pt-header-clear-* {
-	padding-top: calc(--spacing(--value(integer)) + var(--bar-content-gap));
+	padding-top: calc(
+		--spacing(--value(integer)) + var(--bar-content-gap) +
+			var(--control-growth)
+	);
+}
+@utility scroll-pt-header-clear-* {
+	scroll-padding-top: calc(
+		--spacing(--value(integer)) + var(--bar-content-gap) +
+			var(--control-growth)
+	);
 }
 @utility bottom-nav-clear {
 	bottom: calc(var(--nav-clear) + var(--safe-area-bottom));
@@ -1029,6 +1087,22 @@ textarea,
 	color: var(--popover) !important;
 	border-radius: 1.25rem !important;
 	border: 1px solid var(--color-border) !important;
+	font-size: calc(13px * var(--text-scale, 1)) !important;
+	flex-wrap: wrap;
+}
+
+.toast[data-styled="true"] [data-content] {
+	flex-basis: 8em !important;
+}
+
+.toast[data-styled="true"] [data-button] {
+	height: auto !important;
+	min-height: calc(24px * var(--text-scale, 1));
+	font-size: calc(12px * var(--text-scale, 1)) !important;
+}
+
+.toast[data-styled="true"] [data-button] + [data-button] {
+	margin-inline-start: 0 !important;
 }
 
 /* A toast that pops up under a finger lets that tap through to the screen. */
@@ -1070,8 +1144,10 @@ textarea,
 	background-color: var(--color-secondary) !important;
 }
 
-:root:not([data-hover-pointer]) .toast [data-close-button] {
-	display: none;
+:root:not([data-hover-pointer])
+	.toast:not(.toast-lasting)
+	[data-close-button]:not(:focus-visible) {
+	clip-path: inset(50%);
 }
 
 .incoming-message-toast[data-sonner-toast] {
@@ -1229,9 +1305,9 @@ textarea,
 	--bd-rail: blur(16px);
 	--bd-panel: blur(24px);
 	--bd-chip: blur(40px);
-	--pill-frost: url(#frost-pill-40);
-	--chip-frost: url(#frost-tile-6) url(#frost-round-40);
-	--veil-frost: url(#frost-tile-1) url(#frost-round-8);
+	--photo-blur-pill: url(#photo-blur-pill-40);
+	--photo-blur-circle: url(#photo-blur-tile-6) url(#photo-blur-circle-40);
+	--photo-blur-circle-light: url(#photo-blur-tile-1) url(#photo-blur-circle-8);
 	--glass-controls-bg: rgba(0, 0, 0, 0.4);
 	--glass-controls-subdued-bg: rgba(0, 0, 0, 0.2);
 	--scrim: none;
@@ -1241,8 +1317,8 @@ textarea,
 	--bd-rail: blur(12px);
 	--bd-panel: blur(16px);
 	--bd-chip: blur(24px);
-	--pill-frost: url(#frost-pill-24);
-	--chip-frost: url(#frost-tile-6) url(#frost-round-24);
+	--photo-blur-pill: url(#photo-blur-pill-24);
+	--photo-blur-circle: url(#photo-blur-tile-6) url(#photo-blur-circle-24);
 	--bar-content-gap: 0.75rem;
 }
 
@@ -1463,7 +1539,7 @@ textarea,
 	.pblur-bg {
 	border-bottom: 1px solid var(--border);
 }
-:root[data-backdrop-blur="off"] .frost {
+:root[data-backdrop-blur="off"] .photo-blur {
 	display: none;
 }
 
@@ -1555,6 +1631,61 @@ textarea,
 	}
 }
 
+@media (prefers-contrast: more) {
+	:root {
+		--muted-foreground: oklch(0.84 0 0);
+		--border: oklch(1 0 0 / 40%);
+		--input: oklch(1 0 0 / 40%);
+		--focus-ring: var(--foreground);
+	}
+}
+
+/* Windows contrast themes drop every fill, so whatever only a fill tells apart
+   takes a system color instead. */
+@media (forced-colors: active) {
+	[role="radio"][aria-checked="true"],
+	[role="tab"][aria-selected="true"],
+	[data-slot="toggle"][aria-pressed="true"],
+	[data-slot="button"][data-active],
+	[data-slot="navbar"] [aria-current="page"],
+	[data-slot="switch"][aria-checked="true"],
+	[data-slot="slider-range"],
+	[data-slot="progress-indicator"] {
+		forced-color-adjust: none;
+		border-color: Highlight;
+		background-color: Highlight;
+		color: HighlightText;
+	}
+
+	/* The tab's own active color would outrank this. */
+	[data-slot="navbar"] [aria-current="page"] {
+		color: HighlightText !important;
+	}
+
+	[data-slot="slider-track"],
+	[data-slot="progress"] {
+		outline: 1px solid CanvasText;
+	}
+
+	[data-slot="slider-thumb"],
+	[data-slot="switch-thumb"] {
+		forced-color-adjust: none;
+		background-color: CanvasText;
+	}
+
+	[data-slot="switch"][aria-checked="true"] [data-slot="switch-thumb"] {
+		background-color: HighlightText;
+	}
+
+	[data-slot="slider-thumb"] {
+		outline: 1px solid Canvas;
+	}
+
+	[data-slot="message-bubble"] {
+		outline: 1px solid CanvasText;
+	}
+}
+
 @supports not (
 	(-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))
 ) {
@@ -1569,7 +1700,7 @@ textarea,
 		--scrim: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45));
 	}
 	:root:root .pblur-layer,
-	:root:root .frost {
+	:root:root .photo-blur {
 		display: none;
 	}
 	:root:root .pblur-bg {

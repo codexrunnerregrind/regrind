@@ -51,6 +51,8 @@ declare global {
 		__REGRIND_PUSH_ROUTE?: string;
 		__AndroidOnBackGestureStart?: () => boolean;
 		__AndroidOnBackGestureCancel?: () => void;
+		__AndroidTalkBack?: { running(): boolean };
+		__AndroidOnTalkBackChange?: (running: boolean) => void;
 		__iosBack?: {
 			start(point: { x: number; y: number }): boolean;
 			progress(progress: number): void;

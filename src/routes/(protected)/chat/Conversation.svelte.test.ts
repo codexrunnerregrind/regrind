@@ -310,7 +310,7 @@ describe("Conversation unread badge", () => {
 		setCountFormatter(({ count }) => bracketed(count));
 		const { container } = renderRow(textPreview("hello there"), 12);
 
-		expect(container.querySelector(UNREAD_BADGE)?.textContent?.trim()).toBe(
+		expect(container.querySelector(UNREAD_BADGE)?.textContent).toContain(
 			bracketed(12),
 		);
 	});

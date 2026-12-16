@@ -235,7 +235,7 @@
 			</div>
 			{#if unread !== null && unread > 0}
 				<span
-					class="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-2xs font-semibold text-primary-foreground"
+					class="flex size-[calc(var(--icon-unit)*5)] shrink-0 items-center justify-center rounded-full bg-primary text-2xs font-semibold text-primary-foreground"
 				>
 					{#if unread > UNREAD_COUNT_CAP}
 						<Rich

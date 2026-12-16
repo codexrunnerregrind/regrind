@@ -34,7 +34,10 @@
 	}
 </script>
 
-<div data-slot="gif-search-bar" class="sticky top-0 z-10 bg-popover">
+<div
+	data-slot="gif-search-bar"
+	class="sticky top-[var(--sheet-sticky-top,0px)] z-10 bg-popover"
+>
 	<div class="-mx-4 border-b-hairline border-border px-4 py-2">
 		<InputGroup.Root class="bg-muted">
 			<InputGroup.Input

@@ -15,8 +15,10 @@ import {
 	refreshProfile,
 } from "#lib/api/users/profiles.ts";
 import { getPreferences } from "#lib/app-data/preferences.svelte.ts";
+import { getUnlockedProfile } from "#lib/grid/profile-reach.ts";
 import { t } from "#lib/i18n/index.ts";
 import { TapType } from "#lib/model/interest/taps.ts";
+import { staysOnline } from "#lib/presence/presence-gate.ts";
 import { Generation } from "#lib/util/generation.ts";
 import type { Profile } from "#lib/model/users/profiles.ts";
 
@@ -66,6 +68,7 @@ export class ProfileState {
 	#destroyed = false;
 	#viewed = false;
 	#viewSentToast: string | number | undefined;
+	#unlockGeneration = -1;
 
 	constructor({
 		profileId,
@@ -102,6 +105,7 @@ export class ProfileState {
 		if (this.#viewed || this.isOurProfile) return;
 		this.#viewed = true;
 		void this.#recordView();
+		if (!this.refreshing) void this.#unlock();
 	}
 
 	async sendView(): Promise<void> {
@@ -231,6 +235,7 @@ export class ProfileState {
 			if (profile.tapped && profile.tapType === null) {
 				void this.#resolveTapType(generation);
 			}
+			void this.#unlock();
 		} catch (error) {
 			if (this.#superseded(generation)) return;
 			this.refreshFailed = true;
@@ -265,6 +270,26 @@ export class ProfileState {
 			)
 				return;
 			this.setTap(existing.tapType ?? TapType.Hot);
+		} catch (error) {
+			console.error(error);
+		}
+	}
+
+	// The grid request behind this marks the user online
+	async #unlock(): Promise<void> {
+		const generation = this.#generation.current;
+		if (
+			!this.#viewed ||
+			this.profile?.profileType !== "PARTIAL" ||
+			!staysOnline() ||
+			this.#unlockGeneration === generation
+		)
+			return;
+		this.#unlockGeneration = generation;
+		try {
+			const profile = await getUnlockedProfile(this.profileId);
+			if (profile === null || this.#superseded(generation)) return;
+			this.profile = profile;
 		} catch (error) {
 			console.error(error);
 		}

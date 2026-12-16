@@ -100,6 +100,9 @@
 	</LiveStack>
 {:else}
 	<main class="flex h-(--viewport-height) w-full flex-1 p-safe">
+		{#if conversationId === null}
+			<h1 class="sr-only">{t("shell.navBar.tabs.inbox")}</h1>
+		{/if}
 		<Resizable.PaneGroup
 			direction="horizontal"
 			class="mx-auto h-auto! max-h-full max-w-300"
@@ -132,7 +135,9 @@
 					>
 						{#if conversationId === null}
 							<Card.Content class="m-auto flex p-6">
-								<span class="text-center text-xl text-muted">
+								<span
+									class="text-center text-xl text-muted-foreground"
+								>
 									{t("chat.layout.selectConversation")}
 								</span>
 							</Card.Content>

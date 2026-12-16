@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="addon_install_transfer_title_fcm">Скачивание Open Grind FCM service…</string>
+	<string name="addon_install_transfer_title_google_oauth">Скачивание приложения Open Grind Google OAuth…</string>
+	<string name="addon_update_transfer_title_fcm">Скачивание обновления Open Grind FCM service…</string>
+	<string name="addon_update_transfer_title_google_oauth">Скачивание обновления приложения Open Grind Google OAuth…</string>
+	<string name="media_upload_transfer_title">Загрузка медиа…</string>
+	<string name="transfer_channel_name">Загрузки</string>
+	<string name="update_transfer_title">Скачивание обновления…</string>
+	<string name="webview_warning_continue">Все равно продолжить</string>
+	<string name="webview_warning_description">Open Grind может отображаться некорректно на старых версиях WebView системы Android. Для этой сборки требуется WebView версии %1$s или новее.</string>
+	<string name="webview_warning_detected">Обнаруженный провайдер: %1$s (%2$s)</string>
+	<string name="webview_warning_title">WebView Android может быть слишком старым</string>
+	<string name="webview_warning_unknown_provider">Неизвестный провайдер</string>
+	<string name="webview_warning_unknown_version">Неизвестная версия</string>
+	<string name="webview_warning_update">Обновить WebView</string>
+</resources>

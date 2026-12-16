@@ -2254,7 +2254,7 @@ dependencies = [
 
 [[package]]
 name = "grindr"
-version = "0.32.1+26.22.0.192710"
+version = "0.38.1+26.28.0.201109"
 dependencies = [
  "base64 0.22.1",
  "bytes",

@@ -137,13 +137,10 @@ export interface Messages {
 	"browse.rightNow.join.running.active": { time: string };
 	"browse.rightNow.join.running.off": { time: string };
 	"browse.rightNow.ownPost.alreadyRunning": undefined;
-	"browse.rightNow.ownPost.ended": undefined;
 	"browse.rightNow.ownPost.errors.joinFailed": undefined;
-	"browse.rightNow.ownPost.errors.restartFailed": undefined;
 	"browse.rightNow.ownPost.errors.saveFailed": undefined;
 	"browse.rightNow.ownPost.errors.turnOffFailed": undefined;
 	"browse.rightNow.ownPost.errors.turnOnFailed": undefined;
-	"browse.rightNow.ownPost.goAgain": undefined;
 	"browse.rightNow.ownPost.noFreePosts": undefined;
 	"browse.rightNow.ownPost.rejected": undefined;
 	"browse.rightNow.ownPost.why": undefined;
@@ -276,6 +273,9 @@ export interface Messages {
 	"chat.conversations.errors.syncFailed": undefined;
 	"chat.conversations.errors.unmuteFailed": { count: number };
 	"chat.conversations.errors.unpinFailed": { count: number };
+	"chat.conversations.row.a11y.actions": undefined;
+	"chat.conversations.row.a11y.muted": undefined;
+	"chat.conversations.row.a11y.pinned": undefined;
 	"chat.conversations.row.actions.mute": undefined;
 	"chat.conversations.row.actions.pin": undefined;
 	"chat.conversations.row.actions.unmute": undefined;
@@ -305,6 +305,8 @@ export interface Messages {
 	"chat.keyboardMedia.errors.readFailed": undefined;
 	"chat.layout.selectConversation": undefined;
 	"chat.message.a11y.actions": undefined;
+	"chat.message.a11y.inReplyTo": undefined;
+	"chat.message.a11y.you": undefined;
 	"chat.message.albumContent.a11y.openReacted": undefined;
 	"chat.message.albumContent.a11y.openReplied": undefined;
 	"chat.message.albumContent.a11y.unavailable": undefined;
@@ -328,6 +330,7 @@ export interface Messages {
 	"chat.message.profilePhotoReply.errors.openFailed": undefined;
 	"chat.message.reaction.a11y.fire": undefined;
 	"chat.message.status.notSent": undefined;
+	"chat.message.status.notSentOutOfReach": undefined;
 	"chat.message.status.readAt": { time: string };
 	"chat.message.status.sending": undefined;
 	"chat.message.status.sentAt": { time: string };
@@ -467,6 +470,15 @@ export interface Messages {
 	"common.media.errors.unsupportedFile": undefined;
 	"common.media.errors.videoUnreadable": undefined;
 	"common.media.errors.videosNotAllowed": undefined;
+	"common.media.slots.a11y.cancelMove": undefined;
+	"common.media.slots.a11y.cancelled": undefined;
+	"common.media.slots.a11y.dropped": { position: string; total: string };
+	"common.media.slots.a11y.lifted": { position: string; total: string };
+	"common.media.slots.a11y.move": { label: string };
+	"common.media.slots.a11y.moved": { position: string; total: string };
+	"common.media.slots.a11y.place": { position: string; total: string };
+	"common.media.slots.a11y.removed": { label: string };
+	"common.media.slots.a11y.reorderHint": undefined;
 	"common.media.uploadPhotosOrVideos": undefined;
 	"common.newNotification": undefined;
 	"common.profileFields.healthPractices": undefined;
@@ -556,6 +568,7 @@ export interface Messages {
 	"feedback.apiError.connect": undefined;
 	"feedback.apiError.http": undefined;
 	"feedback.apiError.networkBlocked": undefined;
+	"feedback.apiError.outOfReach": undefined;
 	"feedback.apiError.requestBlocked": undefined;
 	"feedback.apiError.sessionStale": undefined;
 	"feedback.apiErrorDisplay.retryableFailure": undefined;
@@ -569,6 +582,7 @@ export interface Messages {
 	"feedback.appError.webPage": undefined;
 	"feedback.appError.withCode": { code: string; detail: string };
 	"feedback.autoLocationToast.message": { menuIcon: string };
+	"feedback.copyErrorConfirm.a11y.preview": undefined;
 	"feedback.copyErrorConfirm.copy": undefined;
 	"feedback.copyErrorConfirm.description": undefined;
 	"feedback.copyErrorConfirm.redact": undefined;
@@ -678,6 +692,7 @@ export interface Messages {
 	"media.albums.uploads.errors.videoLimit": { count: number };
 	"media.albums.uploads.errors.videosFull": { count: number };
 	"media.grid.a11y.maxSelected": { count: number };
+	"media.lightbox.a11y.label": undefined;
 	"media.lightbox.errors.loadFailed": undefined;
 	"media.lightbox.errors.playFailed": undefined;
 	"media.lightbox.next": undefined;
@@ -694,6 +709,8 @@ export interface Messages {
 	"media.picker.filters.image": undefined;
 	"media.picker.filters.media": undefined;
 	"media.picker.filters.video": undefined;
+	"media.sheet.a11y.collapse": undefined;
+	"media.sheet.a11y.expand": undefined;
 	"media.sheet.deleteDialog.description": undefined;
 	"media.sheet.deleteDialog.photoTitle": undefined;
 	"media.sheet.deleteDialog.videoTitle": undefined;
@@ -1031,8 +1048,16 @@ export interface Messages {
 	"settings.notifications.categories.taps": undefined;
 	"settings.notifications.categories.unavailableInSlowMode": undefined;
 	"settings.notifications.consent.agree": undefined;
+	"settings.notifications.consent.apple.body": undefined;
+	"settings.notifications.consent.apple.selfHostedBody": { host: string };
 	"settings.notifications.consent.body": undefined;
 	"settings.notifications.consent.privacyPolicy": undefined;
+	"settings.notifications.consent.progress.checkingServer": undefined;
+	"settings.notifications.consent.progress.sendingProof": undefined;
+	"settings.notifications.consent.progress.waitingForDistributor": undefined;
+	"settings.notifications.consent.progress.waitingForProof": undefined;
+	"settings.notifications.consent.progress.waitingForToken": undefined;
+	"settings.notifications.consent.selfHostedBody": { host: string };
 	"settings.notifications.consent.title": undefined;
 	"settings.notifications.enable": undefined;
 	"settings.notifications.helper.actions.pairAgain": undefined;
@@ -1050,7 +1075,9 @@ export interface Messages {
 	"settings.notifications.mode.addon.description": undefined;
 	"settings.notifications.mode.addon.title": undefined;
 	"settings.notifications.mode.recommended": undefined;
+	"settings.notifications.mode.relay.apple.description": undefined;
 	"settings.notifications.mode.relay.description": undefined;
+	"settings.notifications.mode.relay.selfHostedDescription": undefined;
 	"settings.notifications.mode.relay.title": { host: string };
 	"settings.notifications.mode.slow.description": undefined;
 	"settings.notifications.mode.slow.title": undefined;
@@ -1169,6 +1196,9 @@ export interface Messages {
 	"shell.menuBar.zoom": undefined;
 	"shell.navBar.a11y.me": undefined;
 	"shell.navBar.a11y.navigation": undefined;
+	"shell.navBar.a11y.newTaps": undefined;
+	"shell.navBar.a11y.sections": undefined;
+	"shell.navBar.a11y.unreadMessages": undefined;
 	"shell.navBar.tabs.browse": undefined;
 	"shell.navBar.tabs.inbox": undefined;
 	"shell.navBar.tabs.rightNow": undefined;
@@ -1323,12 +1353,12 @@ export interface Messages {
 	"updates.push.errors.relayStopped": undefined;
 	"updates.push.errors.relayStoppedAction": undefined;
 	"updates.push.errors.relayStoppedOutdated": undefined;
+	"updates.push.errors.relayStoppedServerChanged": undefined;
 	"updates.push.errors.relayStoppedUnverified": undefined;
 	"updates.push.errors.relayUpdateAction": undefined;
 	"updates.push.errors.switchToSlowModeFailed": undefined;
 	"updates.settings.automaticChecks.addonsTitle": undefined;
 	"updates.settings.automaticChecks.description.addonsOnly": undefined;
-	"updates.settings.automaticChecks.description.addonsOnlyWithReason": { reason: string };
 	"updates.settings.automaticChecks.description.app": undefined;
 	"updates.settings.automaticChecks.description.appAndAddons": undefined;
 	"updates.settings.checkNow": undefined;
@@ -1405,6 +1435,12 @@ export interface RichMessages {
 	"commands.setLocationByGeohash.hint": { length: "placeholder" };
 	"common.format.range": { max: "placeholder"; min: "placeholder" };
 	"common.media.errors.photoTooLarge": { megabytes: "placeholder" };
+	"common.media.slots.a11y.dropped": { position: "placeholder"; total: "placeholder" };
+	"common.media.slots.a11y.lifted": { position: "placeholder"; total: "placeholder" };
+	"common.media.slots.a11y.move": { label: "placeholder" };
+	"common.media.slots.a11y.moved": { position: "placeholder"; total: "placeholder" };
+	"common.media.slots.a11y.place": { position: "placeholder"; total: "placeholder" };
+	"common.media.slots.a11y.removed": { label: "placeholder" };
 	"common.profileList.a11y.profileId": { id: "placeholder" };
 	"common.profileList.a11y.toggle": { label: "placeholder"; name: "placeholder" };
 	"common.profileList.profileId": { id: "placeholder" };
@@ -1465,6 +1501,8 @@ export interface RichMessages {
 	"settings.credits.license": { license: "placeholder" };
 	"settings.credits.licenseWithVersions": { license: "placeholder"; versions: "placeholder" };
 	"settings.credits.sections.platformLibraries": { platform: "placeholder" };
+	"settings.notifications.consent.apple.selfHostedBody": { host: "placeholder" };
+	"settings.notifications.consent.selfHostedBody": { host: "placeholder" };
 	"settings.notifications.mode.relay.title": { host: "placeholder" };
 	"settings.privacy.showDistance.description": { distance: "placeholder" };
 	"settings.profile.combo.a11y.remove": { label: "placeholder" };
@@ -1487,6 +1525,5 @@ export interface RichMessages {
 	"updates.addons.googleOauth.installedVersion": { tag: "placeholder" };
 	"updates.addons.googleOauth.updatedVersion": { tag: "placeholder" };
 	"updates.location.description": { folder: "placeholder" };
-	"updates.settings.automaticChecks.description.addonsOnlyWithReason": { reason: "placeholder" };
 	"updates.toasts.updatedTo": { tag: "placeholder" };
 }

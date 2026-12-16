@@ -38,7 +38,9 @@
 		{t("profile.onlineStatus.onlineNow")}
 	</div>
 {:else}
-	<span class="flex items-center gap-1.5 whitespace-nowrap text-gray-500">
+	<span
+		class="flex items-center gap-1.5 whitespace-nowrap text-gray-500 contrast-more:text-muted-foreground"
+	>
 		{#if isVisiting}
 			{@render visiting("")}
 		{/if}

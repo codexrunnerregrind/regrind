@@ -36,6 +36,7 @@
 		type NativeInsets,
 	} from "#lib/platform/native-insets.ts";
 	import { isIosPlatform, isMobilePlatform } from "#lib/platform/os.ts";
+	import { installScreenReaderWatch } from "#lib/platform/screen-reader.svelte.ts";
 	import { installScrollGestureBridge } from "#lib/platform/scroll-gesture.ts";
 	import { installSidewaysWheel } from "#lib/platform/sideways-wheel.ts";
 	import { applySoftKeyboardLayout } from "#lib/platform/soft-keyboard.svelte.ts";
@@ -49,8 +50,8 @@
 		trackScreenScroll,
 	} from "#lib/platform/swipe-back-ghost.ts";
 	import { installSystemBack } from "#lib/platform/system-back-gesture.svelte.ts";
+	import { followSystemTextSize } from "#lib/platform/system-text-size.ts";
 	import { installTapRescue } from "#lib/platform/tap-rescue.ts";
-	import { installVoiceOverWatch } from "#lib/platform/voice-over.svelte.ts";
 	import { imagesHidden } from "#lib/privacy/image-privacy.svelte.ts";
 	import { watchHelperNotices } from "#lib/push/helper-notices.ts";
 	import { startAddonUpdateWatch } from "#lib/updates/addon.svelte.ts";
@@ -92,12 +93,13 @@
 		const releaseSidewaysWheel = installSidewaysWheel();
 		const releaseInAppLinks = keepLinksInApp();
 		const releaseAppLock = installAppLock();
+		const releaseTextSize = followSystemTextSize();
 		const releaseHelperNotices = watchHelperNotices();
 		const releaseTapRescue = isIosPlatform()
 			? installTapRescue()
 			: () => {};
 		installSystemBack();
-		installVoiceOverWatch();
+		installScreenReaderWatch();
 		void hydratePreferences().catch((error: unknown) => {
 			console.error("Failed to hydrate preferences", error);
 		});
@@ -119,6 +121,7 @@
 			releaseSidewaysWheel();
 			releaseInAppLinks();
 			releaseAppLock();
+			releaseTextSize();
 			releaseHelperNotices();
 			releaseTapRescue();
 		};

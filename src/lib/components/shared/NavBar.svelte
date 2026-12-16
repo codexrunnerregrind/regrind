@@ -2,6 +2,7 @@
 	import { page } from "$app/state";
 	import { untrack } from "svelte";
 
+	import { onProfileLoad } from "#lib/api/users/profile-loads.ts";
 	import { getProfile, onProfileEdit } from "#lib/api/users/profiles.ts";
 	import { getOrCreateConversationsState } from "#lib/chat/conversations-context.svelte.ts";
 	import AccountsSheet from "#lib/components/accounts/AccountsSheet.svelte";
@@ -68,6 +69,14 @@
 			if (profileId !== ourProfileId || patch.medias === undefined)
 				return;
 			ourAvatarHash = Promise.resolve(patch.medias[0]?.mediaHash);
+		}),
+	);
+
+	// Recovers the avatar when the first fetch failed.
+	$effect(() =>
+		onProfileLoad(({ profileId, profile }) => {
+			if (profileId !== ourProfileId) return;
+			ourAvatarHash = Promise.resolve(profile.medias[0]?.mediaHash);
 		}),
 	);
 

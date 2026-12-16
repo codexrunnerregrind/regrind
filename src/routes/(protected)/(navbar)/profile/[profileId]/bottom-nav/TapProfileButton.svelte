@@ -11,6 +11,7 @@
 	} from "#lib/components/profile/TapBurst.svelte";
 	import TapIcon from "#lib/components/profile/TapIcon.svelte";
 	import Button from "#lib/components/ui/button/button.svelte";
+	import { reachingProfile } from "#lib/grid/profile-reach.ts";
 	import { hapticImpact, playHaptic } from "#lib/haptics.ts";
 	import { type MessageKey, t } from "#lib/i18n/index.ts";
 	import { TapType } from "#lib/model/interest/taps.ts";
@@ -38,7 +39,11 @@
 		celebrate(reaction);
 		try {
 			onTap(reaction);
-			await sendTap({ recipientId: profileId, tapType: reaction });
+			await reachingProfile({
+				profileId,
+				request: () =>
+					sendTap({ recipientId: profileId, tapType: reaction }),
+			});
 		} catch (error) {
 			// 400 means we already tapped them, maybe from another client.
 			if (httpStatusOf(error) === 400) {

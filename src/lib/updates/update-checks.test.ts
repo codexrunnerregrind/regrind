@@ -100,6 +100,7 @@ describe("the automatic update checks switch", () => {
 			title: "Check updates automatically",
 			description:
 				"Periodically request updates for ReGrind from GitHub and for its add-ons from git.opengrind.org. No personally identifiable information is sent, and no requests are stored or analyzed.",
+			note: null,
 			blocked: false,
 		});
 	});
@@ -121,6 +122,7 @@ describe("the automatic update checks switch", () => {
 			title: "Check add-on updates automatically",
 			description:
 				"Periodically ask git.opengrind.org whether newer versions of your installed add-ons are published. ReGrind itself isn’t updated from here. No personally identifiable information is sent, and no requests are stored or analyzed.",
+			note: null,
 			blocked: false,
 		});
 	});
@@ -134,7 +136,10 @@ describe("the automatic update checks switch", () => {
 		expect(setting.blocked).toBe(false);
 		expect(setting.title).toBe("Check add-on updates automatically");
 		expect(setting.description).toBe(
-			"ReGrind can’t tell whether it may update itself. Periodically ask git.opengrind.org whether newer versions of your installed add-ons are published. No personally identifiable information is sent, and no requests are stored or analyzed.",
+			"Periodically ask git.opengrind.org whether newer versions of your installed add-ons are published. ReGrind itself isn’t updated from here. No personally identifiable information is sent, and no requests are stored or analyzed.",
+		);
+		expect(setting.note).toBe(
+			"ReGrind can’t tell whether it may update itself",
 		);
 	});
 
@@ -148,6 +153,7 @@ describe("the automatic update checks switch", () => {
 		).toEqual({
 			title: "Check updates automatically",
 			description: "ReGrind can’t install the update in its directory",
+			note: null,
 			blocked: true,
 		});
 	});
@@ -158,19 +164,18 @@ describe("the update checks in another language", () => {
 		await setLocale({ locale: SOURCE_LOCALE });
 	});
 
-	it("words the switch around the whole reason the app cannot update", async () => {
+	it("words the switch and the reason the app cannot update", async () => {
 		await setLocale({ locale: "en-XA" });
 
-		const { title, description } = automaticChecksSetting({
+		const { title, description, note } = automaticChecksSetting({
 			...storeBuild,
 			unsupportedReason: "undetermined",
 		});
 
 		expect(title).toMatch(PSEUDO_MESSAGE);
 		expect(description).toMatch(PSEUDO_MESSAGE);
-		expect(description).toContain(
-			unsupportedText({ reason: "undetermined" }),
-		);
+		expect(note).toBe(unsupportedText({ reason: "undetermined" }));
+		expect(note).toMatch(PSEUDO_MESSAGE);
 	});
 
 	it("words the check results in that language", async () => {

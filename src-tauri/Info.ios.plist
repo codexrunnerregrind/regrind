@@ -27,6 +27,13 @@
 	<array>
 		<string>opengrind-notifications</string>
 	</array>
+	<key>MKSellsDigitalGoods</key>
+	<false/>
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>fetch</string>
@@ -34,6 +41,8 @@
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
+		<string>fr</string>
+		<string>ru</string>
 	</array>
 </dict>
 </plist>
