@@ -28,7 +28,7 @@
 	let { initialState }: { initialState: HelperState } = $props();
 
 	const NOTIFICATIONS_GUIDE =
-		"https://opengrind.org/guides/notifications#ios";
+		"https://opengrind.org/guides/open-grind-notifications#pair";
 
 	const descriptionKeys = {
 		notApplicable: "settings.notifications.helper.unavailable",
