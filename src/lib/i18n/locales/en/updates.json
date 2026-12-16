@@ -183,9 +183,9 @@
 			"relayDestinationRejected": "Open Grind’s server can’t deliver to your UnifiedPush app. Try another UnifiedPush app.",
 			"relayDestinationFull": "Too many setups already use this UnifiedPush address. Try another UnifiedPush app.",
 			"relayEnrollmentExists": "Open Grind’s server already has this setup. Try again.",
-			"relayStopped": "Fast Mode stopped working. Set it up again.",
-			"relayStoppedUnverified": "Fast Mode stopped because Open Grind’s server failed its security check.",
-			"relayStoppedOutdated": "Update Open Grind to keep Fast Mode notifications.",
+			"relayStopped": "Push notifications stopped working. Set them up again.",
+			"relayStoppedUnverified": "Push notifications stopped because Open Grind’s server failed its security check.",
+			"relayStoppedOutdated": "Update ReGrind to keep push notifications.",
 			"relayStoppedServerChanged": "Fast Mode is off because this version uses a different push server.",
 			"relayStoppedAction": "Set up",
 			"relayUpdateAction": "Update"

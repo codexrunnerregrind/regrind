@@ -1,3 +1,7 @@
+import { invoke } from "@tauri-apps/api/core";
+
+import { isIosPlatform } from "#lib/platform/os.ts";
+
 const openedListeners = new Set<() => void>();
 let openings = 0;
 
@@ -5,12 +9,14 @@ export function openingPushDeeplink(): boolean {
 	return openings > 0;
 }
 
-// A tap that cold-started the app leaves its route for push.svelte.ts to take.
-export function pushDeeplinkAhead(): Promise<boolean> {
-	return Promise.resolve(
-		openingPushDeeplink() ||
-			(typeof window !== "undefined" && !!window.__REGRIND_PUSH_ROUTE),
-	);
+// A tap that cold-started the app leaves its route for push.svelte.ts to take,
+// or on iOS a helper tap for helper-taps.ts.
+export async function pushDeeplinkAhead(): Promise<boolean> {
+	if (openingPushDeeplink()) return true;
+	if (typeof window !== "undefined" && window.__REGRIND_PUSH_ROUTE)
+		return true;
+	if (!isIosPlatform()) return false;
+	return invoke<boolean>("push_deeplink_pending").catch(() => false);
 }
 
 export function onPushDeeplinkOpened(listener: () => void): () => void {

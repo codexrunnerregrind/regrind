@@ -251,7 +251,7 @@
 			"description": "Чтобы включить быстрый режим, установите дополнение Open Grind FCM service. Оно включает проприетарный код библиотеки Firebase от Google и требует сервисов Google Play или microG, поэтому оно не установлено по умолчанию."
 		},
 		"helper": {
-			"title": "Быстрый режим",
+			"title": "Push-уведомления",
 			"notInstalled": "Требуется приложение Open Grind Notifications",
 			"unavailable": "Недоступно в этой сборке",
 			"off": "Получайте уведомления моментально через Open Grind Notifications",
