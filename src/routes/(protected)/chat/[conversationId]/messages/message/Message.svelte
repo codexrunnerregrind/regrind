@@ -258,6 +258,7 @@
 		{#if message.type === "Text"}
 			<TextMessage
 				message={message.body}
+				messageId={message.messageId}
 				replyTo={message.replyToMessage}
 			/>
 		{:else if message.type === "Image"}

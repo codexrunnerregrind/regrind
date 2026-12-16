@@ -4,14 +4,28 @@
 		type TextMessage,
 	} from "#lib/model/messaging/messages.ts";
 	import { fitToLines } from "#lib/util/fit-to-lines.ts";
+	import { highlightSegments } from "../../conversation-nav-bar/chat-search";
+	import { getConversationState } from "../../conversation-state.svelte";
 	import { getMessageContext, getMessageMetaContext } from "./context";
 	import MessageReplyQuote from "./MessageReplyQuote.svelte";
 
 	let {
 		message,
+		messageId,
 		replyTo,
-	}: { message: TextMessage["body"]; replyTo?: QuotedMessage | null } =
-		$props();
+	}: {
+		message: TextMessage["body"];
+		messageId?: string;
+		replyTo?: QuotedMessage | null;
+	} = $props();
+
+	const search = $derived(getConversationState()().search);
+	const segments = $derived(
+		search ? highlightSegments(message.text, search.query) : null,
+	);
+	const isCurrentMatch = $derived(
+		segments !== null && search?.currentId === messageId,
+	);
 
 	const { lastInStack, isOut } = $derived(getMessageContext()());
 	const { clone, setRef, adornments } = $derived(getMessageMetaContext()());
@@ -24,6 +38,7 @@
 	$effect(() => {
 		// Read the text so an edited message is measured again.
 		void message.text;
+		void segments;
 		if (el === null || textEl === null) return;
 		return fitToLines({ box: el, text: textEl });
 	});
@@ -47,6 +62,7 @@
 				"bg-message-bubble-out text-message-bubble-out-foreground":
 					isOut,
 				"rounded-ee-bubble-tail": lastInStack && isOut,
+				"ring-2 ring-yellow-400": isCurrentMatch,
 			},
 		]}
 		bind:this={el}
@@ -60,7 +76,16 @@
 			class="wrap-anywhere whitespace-pre-wrap"
 			translate="no"
 			bind:this={textEl}
-			data-slot="bubble-text">{message.text}</span
+			data-slot="bubble-text"
+			>{#if segments}{#each segments as segment, i (i)}{#if segment.match}<mark
+							class={[
+								"rounded-sm text-black",
+								{
+									"bg-yellow-400": isCurrentMatch,
+									"bg-yellow-200": !isCurrentMatch,
+								},
+							]}>{segment.text}</mark
+						>{:else}{segment.text}{/if}{/each}{:else}{message.text}{/if}</span
 		>
 		{@render adornments?.()}
 	</div>

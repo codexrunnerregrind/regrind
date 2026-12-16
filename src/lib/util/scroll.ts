@@ -37,17 +37,43 @@ export function scrollActiveViewToTop() {
  * DOM — an older message that pagination has not loaded yet — so the caller can
  * say so rather than look broken.
  */
-export function scrollToMessage(messageId: string): boolean {
+export function scrollToMessage(
+	messageId: string,
+	{ coveredTop = 0 }: { coveredTop?: number } = {},
+): boolean {
 	const el = document.querySelector(
 		`[data-message-id="${CSS.escape(messageId)}"]`,
 	);
 	if (!(el instanceof HTMLElement)) return false;
-	el.scrollIntoView({ behavior: "smooth", block: "center" });
+	centreInVisiblePart(el, coveredTop);
 	el.animate([{ opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }], {
 		duration: 700,
 		easing: "ease-in-out",
 	});
 	return true;
+}
+
+/**
+ * Centres `el` in the part of its scroller that is on screen. The keyboard
+ * shifts the chat up instead of shrinking it, so `scrollIntoView` would centre
+ * it in a box whose top sits under the nav bar.
+ */
+function centreInVisiblePart(el: HTMLElement, coveredTop: number): void {
+	const scroller = nearestScrollableAncestor(el);
+	if (!(scroller instanceof HTMLElement)) {
+		el.scrollIntoView({ behavior: "smooth", block: "center" });
+		return;
+	}
+	const box = scroller.getBoundingClientRect();
+	const viewport = window.visualViewport;
+	const top = Math.max(box.top, coveredTop, 0);
+	const bottom = Math.min(
+		box.bottom,
+		viewport ? viewport.offsetTop + viewport.height : window.innerHeight,
+	);
+	const rect = el.getBoundingClientRect();
+	const slack = Math.max(0, (bottom - top - rect.height) / 2);
+	scroller.scrollBy({ top: rect.top - top - slack, behavior: "smooth" });
 }
 
 export function hasScrollableOverflowY(el: Element): boolean {

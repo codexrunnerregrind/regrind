@@ -263,6 +263,12 @@ export interface Messages {
 	"chat.conversation.navBar.a11y.back": undefined;
 	"chat.conversation.navBar.a11y.navigation": undefined;
 	"chat.conversation.navBar.distanceUnknown": undefined;
+	"chat.conversation.navBar.search.close": undefined;
+	"chat.conversation.navBar.search.counter": { current: string; total: string };
+	"chat.conversation.navBar.search.newer": undefined;
+	"chat.conversation.navBar.search.notFound": undefined;
+	"chat.conversation.navBar.search.older": undefined;
+	"chat.conversation.navBar.search.placeholder": undefined;
 	"chat.conversation.unavailable": undefined;
 	"chat.conversations.a11y.loadingMore": undefined;
 	"chat.conversations.empty.filteredDescription": undefined;
@@ -1385,6 +1391,7 @@ export interface RichMessages {
 	"browse.rightNow.timeLeft.minutes": { minutes: "placeholder" };
 	"browse.rightNow.timeLeft.seconds": { seconds: "placeholder" };
 	"chat.composer.voiceMessage.unimplemented": { issueLink: "placeholder" };
+	"chat.conversation.navBar.search.counter": { current: "placeholder"; total: "placeholder" };
 	"chat.conversations.empty.description": { gridLink: "tag" };
 	"chat.conversations.row.draft": { draft: "placeholder"; draftPrefix: "tag" };
 	"chat.message.contextMenu.doubleTapToReact": { fireIcon: "tag" };

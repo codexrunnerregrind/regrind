@@ -73,6 +73,8 @@ export class ConversationState {
 	refreshFailed = $state(false);
 	error: Error | null = $state(null);
 	lastReadTimestamp: number | null = $state(null);
+	/** Open in-chat search, read by the bubbles to highlight matches. */
+	search: { query: string; currentId: string | null } | null = $state(null);
 	#focusComposer: (() => void) | null = null;
 	// Resolved from the stored id on every read, so unsending, deleting or
 	// failing to load the target drops the quote with no clearing code.

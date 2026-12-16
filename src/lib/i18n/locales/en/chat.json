@@ -43,7 +43,15 @@
 				"navigation": "Conversation",
 				"back": "Back to Inbox"
 			},
-			"distanceUnknown": "Distance unknown"
+			"distanceUnknown": "Distance unknown",
+			"search": {
+				"placeholder": "Search in chat",
+				"older": "Older match",
+				"newer": "Newer match",
+				"close": "Close search",
+				"notFound": "Can’t find that message",
+				"counter": "{{current}} of {{total}}"
+			}
 		},
 		"errors": {
 			"loadFailed": "Couldn’t load conversation",

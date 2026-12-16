@@ -1,15 +1,27 @@
 <script lang="ts">
 	import { goto } from "$app/navigation";
+	import BellIcon from "phosphor-svelte/lib/BellIcon";
+	import BellSimpleSlashIcon from "phosphor-svelte/lib/BellSimpleSlashIcon";
 	import DotsThreeIcon from "phosphor-svelte/lib/DotsThreeIcon";
+	import EyeSlashIcon from "phosphor-svelte/lib/EyeSlashIcon";
+	import FlagIcon from "phosphor-svelte/lib/FlagIcon";
 	import ImageIcon from "phosphor-svelte/lib/ImageIcon";
 	import ProhibitIcon from "phosphor-svelte/lib/ProhibitIcon";
+	import PushPinIcon from "phosphor-svelte/lib/PushPinIcon";
+	import PushPinSlashIcon from "phosphor-svelte/lib/PushPinSlashIcon";
+	import StarIcon from "phosphor-svelte/lib/StarIcon";
+	import UserIcon from "phosphor-svelte/lib/UserIcon";
 	import { toast } from "svelte-sonner";
 
 	import { blockUser } from "#lib/api/browse/blocks.ts";
+	import { hideUser, unhideUser } from "#lib/api/browse/hides.ts";
 	import { showErrorToast } from "#lib/api/error-toast.ts";
 	import { preferencesSnapshot } from "#lib/app-data/preferences.svelte.ts";
+	import { getConversations } from "#lib/chat/conversations-context.svelte.ts";
 	import { openImageGalleryLightbox } from "#lib/chat/image-gallery.ts";
 	import BlockProfileDialog from "#lib/components/profile/BlockProfileDialog.svelte";
+	import { quickFavorite } from "#lib/components/profile/peek/peek-state.svelte.ts";
+	import ReportSheet from "#lib/components/report/ReportSheet.svelte";
 	import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.ts";
 	import { draftFromMessage } from "#lib/model/messaging/messages.ts";
 	import { profileMediaUrl } from "#lib/util/media.ts";
@@ -21,9 +33,19 @@
 	// viewer's 🔥 lands as the same reaction.
 	const FIRE_REACTION = 1;
 
+	const ITEM = "min-h-11 gap-3 text-[15px]";
+
 	let { profileId }: { profileId: number } = $props();
 
 	const conversationState = $derived(getConversationState()());
+	const conversations = getConversations();
+	// Absent when the chat was opened before the inbox loaded it.
+	const entry = $derived(
+		conversations.entries.find(
+			(e) => e.data.conversationId === conversationState.conversationId,
+		),
+	);
+	const flags = $derived(entry && !entry.data.locked ? entry.data : null);
 
 	// Every photo here came from them, so the viewer gets the same header and
 	// reply bar as tapping one of these photos in the conversation would.
@@ -167,6 +189,38 @@
 		}
 	}
 
+	let hiding = $state(false);
+
+	async function hideProfile() {
+		if (hiding) return;
+		hiding = true;
+		try {
+			await hideUser({ profileId });
+			toast.success("Profile hidden", {
+				action: {
+					label: "Undo",
+					onClick: () =>
+						void unhideUser({ profileId }).catch(
+							(error: unknown) => {
+								console.error(error);
+								showErrorToast({
+									label: "Failed to unhide user",
+									error,
+								});
+							},
+						),
+				},
+			});
+		} catch (error) {
+			console.error(error);
+			showErrorToast({ label: "Failed to hide user", error });
+		} finally {
+			hiding = false;
+		}
+	}
+
+	let reportOpen = $state(false);
+
 	$effect(() => () => teardown?.());
 </script>
 
@@ -183,26 +237,87 @@
 			</button>
 		{/snippet}
 	</DropdownMenu.Trigger>
-	<!-- Laid out as a row of tall icon-over-label targets, like the official app's
-	     action strip: two stacked rows this short read as one cramped block. -->
-	<DropdownMenu.Content class="flex w-auto min-w-fit gap-1 p-1.5" align="end">
+	<DropdownMenu.Content class="min-w-56" align="end">
 		<DropdownMenu.Item
-			class="w-22 flex-col gap-1.5 px-2 py-3 text-center text-caption leading-tight"
+			class={ITEM}
 			onSelect={() => void openReceivedPhotos()}
 		>
-			<ImageIcon class="size-6" />
+			<ImageIcon class="size-5" />
 			Received photos
 		</DropdownMenu.Item>
 		<DropdownMenu.Item
+			class={ITEM}
+			onSelect={() => void goto(`/profile/${profileId}`)}
+		>
+			<UserIcon class="size-5" />
+			View profile
+		</DropdownMenu.Item>
+		{#if flags}
+			<DropdownMenu.Item
+				class={ITEM}
+				onSelect={() => void quickFavorite(profileId, !flags.favorite)}
+			>
+				<StarIcon
+					class="size-5"
+					weight={flags.favorite ? "fill" : "regular"}
+				/>
+				{flags.favorite ? "Remove from favorites" : "Add to favorites"}
+			</DropdownMenu.Item>
+			<DropdownMenu.Separator />
+			<DropdownMenu.Item
+				class={ITEM}
+				onSelect={() =>
+					void conversations.setPinned({
+						conversationIds: [conversationState.conversationId],
+						pinned: !flags.pinned,
+					})}
+			>
+				{#if flags.pinned}<PushPinSlashIcon
+						class="size-5"
+					/>{:else}<PushPinIcon class="size-5" />{/if}
+				{flags.pinned ? "Unpin chat" : "Pin chat"}
+			</DropdownMenu.Item>
+			<DropdownMenu.Item
+				class={ITEM}
+				onSelect={() =>
+					void conversations.setMuted({
+						conversationIds: [conversationState.conversationId],
+						muted: !flags.muted,
+					})}
+			>
+				{#if flags.muted}<BellIcon
+						class="size-5"
+					/>{:else}<BellSimpleSlashIcon class="size-5" />{/if}
+				{flags.muted ? "Unmute notifications" : "Mute notifications"}
+			</DropdownMenu.Item>
+		{/if}
+		<DropdownMenu.Separator />
+		<DropdownMenu.Item
+			class={ITEM}
+			disabled={hiding}
+			onSelect={() => void hideProfile()}
+		>
+			<EyeSlashIcon class="size-5" />
+			Hide profile
+		</DropdownMenu.Item>
+		<DropdownMenu.Item
 			variant="destructive"
-			class="w-22 flex-col gap-1.5 px-2 py-3 text-center text-caption leading-tight"
+			class={ITEM}
+			onSelect={() => (reportOpen = true)}
+		>
+			<FlagIcon class="size-5" />
+			Report
+		</DropdownMenu.Item>
+		<DropdownMenu.Item
+			variant="destructive"
+			class={ITEM}
 			disabled={blocking}
 			onSelect={() => {
 				if (preferencesSnapshot().confirmBlock) blockOpen = true;
 				else void blockWithoutConfirming();
 			}}
 		>
-			<ProhibitIcon class="size-6" />
+			<ProhibitIcon class="size-5" />
 			Block
 		</DropdownMenu.Item>
 	</DropdownMenu.Content>
@@ -213,4 +328,10 @@
 	{profileId}
 	name={conversationState.profile?.name ?? null}
 	onBlocked={leaveConversation}
+/>
+
+<ReportSheet
+	bind:open={reportOpen}
+	target={{ kind: "profile", profileId }}
+	onBlock={() => void blockWithoutConfirming()}
 />

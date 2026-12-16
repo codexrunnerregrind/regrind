@@ -5,30 +5,51 @@
 	import { Skeleton } from "#lib/components/ui/skeleton/index.ts";
 	import { t } from "#lib/i18n/index.ts";
 	import { getConversationState } from "../conversation-state.svelte";
+	import ChatSearchBar from "./ChatSearchBar.svelte";
 	import ConversationActionsMenu from "./ConversationActionsMenu.svelte";
 	import ConversationNavBarProfile from "./ConversationNavBarProfile.svelte";
 	import ConversationSharedAlbums from "./ConversationSharedAlbums.svelte";
 
 	const conversationState = $derived(getConversationState()());
+
+	let searching = $state(false);
 </script>
 
 <!-- Own layer, or WebKit paints keyboard-sliding messages over it. -->
 <ProgressiveBlur
 	direction="topToBottom"
-	class="absolute z-10 h-19 w-full shrink-0 transform-gpu"
-	bgClass="bg-linear-to-b max-split:from-background split:from-card to-transparent split:[--pblur-flat:var(--color-card)]"
+	class={[
+		"absolute z-10 h-19 w-full shrink-0 transform-gpu",
+		{ "border-b border-border": searching },
+	]}
+	bgClass={searching
+		? "max-split:bg-background split:bg-card"
+		: "bg-linear-to-b max-split:from-background split:from-card to-transparent split:[--pblur-flat:var(--color-card)]"}
 	contentClass="flex items-center h-full"
 	tag="nav"
 	aria-label={t("chat.conversation.navBar.a11y.navigation")}
 >
-	<a
-		href="/chat"
-		aria-label={t("chat.conversation.navBar.a11y.back")}
-		class="flex h-full items-center py-4 pr-1 pl-3"
-	>
-		<ArrowLeftIcon size={26} />
-	</a>
-	{#if conversationState.profile !== null}
+	{#if searching}
+		<button
+			type="button"
+			aria-label={t("chat.conversation.navBar.search.close")}
+			class="flex h-full items-center py-4 pr-1 pl-3"
+			onclick={() => (searching = false)}
+		>
+			<ArrowLeftIcon size={26} />
+		</button>
+	{:else}
+		<a
+			href="/chat"
+			aria-label={t("chat.conversation.navBar.a11y.back")}
+			class="flex h-full items-center py-4 pr-1 pl-3"
+		>
+			<ArrowLeftIcon size={26} />
+		</a>
+	{/if}
+	{#if searching}
+		<ChatSearchBar onClose={() => (searching = false)} />
+	{:else if conversationState.profile !== null}
 		<ConversationNavBarProfile
 			profile={conversationState.profile}
 			typing={conversationState.typing}
