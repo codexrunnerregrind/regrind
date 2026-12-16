@@ -16,9 +16,9 @@ vi.mock("@tauri-apps/api/event", () => ({ listen: mocks.listen }));
 vi.mock("svelte-sonner", () => ({ toast: { error: mocks.toastError } }));
 
 const STOPPED =
-	"Fast Mode stopped because Open Grind’s server failed its security check.";
-const OUTDATED = "Update Open Grind to keep Fast Mode notifications.";
-const DAMAGED = "Fast Mode stopped working. Set it up again.";
+	"Push notifications stopped because Open Grind’s server failed its security check.";
+const OUTDATED = "Update Open Grind to keep push notifications.";
+const DAMAGED = "Push notifications stopped working. Set them up again.";
 const MISSING = "Open Grind Notifications isn’t installed";
 
 function deliver(event: string): void {
