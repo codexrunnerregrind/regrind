@@ -1,3 +1,5 @@
+import { createDetached } from "#lib/util/detached.svelte.ts";
+
 const resets = new Set<() => void>();
 
 let epoch = 0;
@@ -15,23 +17,22 @@ export function registerAccountCache({ reset }: { reset: () => void }): void {
 export function accountScoped<T extends { destroy(): unknown }>(
 	create: (profileId: number) => T,
 ): ((profileId: number) => T) & { peek: () => T | null } {
-	let cached: T | null = null;
-	let cachedProfileId: number | null = null;
-	registerAccountCache({
-		reset: () => {
-			void cached?.destroy();
-			cached = null;
-			cachedProfileId = null;
-		},
-	});
-	const get = (profileId: number): T => {
-		if (cached !== null && cachedProfileId === profileId) return cached;
-		void cached?.destroy();
-		cached = create(profileId);
-		cachedProfileId = profileId;
-		return cached;
+	let cached: { profileId: number; value: T; release: () => void } | null =
+		null;
+	const drop = () => {
+		const dropped = cached;
+		cached = null;
+		void dropped?.value.destroy();
+		dropped?.release();
 	};
-	return Object.assign(get, { peek: (): T | null => cached });
+	registerAccountCache({ reset: drop });
+	const get = (profileId: number): T => {
+		if (cached?.profileId === profileId) return cached.value;
+		drop();
+		cached = { profileId, ...createDetached(() => create(profileId)) };
+		return cached.value;
+	};
+	return Object.assign(get, { peek: (): T | null => cached?.value ?? null });
 }
 
 export function accountEpoch(): number {

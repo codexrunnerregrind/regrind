@@ -98,6 +98,7 @@
 			angle = -(totalRadius % CIRCLE_DEGREES) - index * WHEEL_ITEM_RADIUS;
 		}
 
+		slide.style.pointerEvents = inView ? "" : "none";
 		if (inView) {
 			slide.style.opacity = "1";
 			slide.style.transform = `translateY(-${index * 100}%) rotateX(${angle}deg) translateZ(${WHEEL_RADIUS}px)`;
@@ -158,6 +159,11 @@
 		rotate(api);
 	}
 
+	function onclick(event: MouseEvent) {
+		if (disabled || !(event.target instanceof Element)) return;
+		const tapped = event.target.closest<HTMLElement>("[data-wheel-value]");
+		if (tapped !== null) value = Number(tapped.dataset.wheelValue);
+	}
 	$effect(() => {
 		if (!emblaApi) return;
 		const target = clampIndex(value - min);
@@ -175,6 +181,7 @@
 	aria-valuetext={valueText?.(value) ??
 		(unit ? `${formatInteger(value)} ${unit}` : undefined)}
 	aria-disabled={disabled}
+	{onclick}
 	class={cn(
 		"relative mx-auto flex h-44 w-full touch-pan-x items-center justify-center overflow-hidden select-none",
 		disabled && "pointer-events-none opacity-50",
@@ -190,6 +197,7 @@
 		<div class="h-full w-full will-change-transform transform-3d">
 			{#each items as item (item)}
 				<div
+					data-wheel-value={item}
 					class="flex h-full w-full items-center justify-center text-center text-lg font-medium tabular-nums opacity-0 backface-hidden"
 				>
 					{formatInteger(item)}

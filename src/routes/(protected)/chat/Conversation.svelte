@@ -15,7 +15,6 @@
 	import * as ContextMenu from "#lib/components/ui/context-menu/index.ts";
 	import * as Item from "#lib/components/ui/item/index.ts";
 	import { playHaptic } from "#lib/haptics.ts";
-	import { formatInteger } from "#lib/i18n/format.ts";
 	import { t } from "#lib/i18n/index.ts";
 	import Rich from "#lib/i18n/Rich.svelte";
 	import {
@@ -125,6 +124,7 @@
 			weight="fill"
 			class="size-4 shrink-0 text-muted-foreground"
 		/>
+		<span class="sr-only">{t("chat.conversations.row.a11y.muted")}</span>
 	{/if}
 {/snippet}
 
@@ -199,6 +199,9 @@
 				>
 					{#if conversation.data.pinned}
 						<PushPinIcon weight="fill" class="size-4 shrink-0" />
+						<span class="sr-only"
+							>{t("chat.conversations.row.a11y.pinned")}</span
+						>
 					{/if}
 					<span class="truncate text-right">
 						<RelativeTimeDynamic
@@ -217,7 +220,16 @@
 							: "default"}
 						class="px-count-badge @max-row:hidden"
 					>
-						{formatInteger(conversation.data.unreadCount)}
+						<span class="flex">
+							<Rich
+								key="profile.miniCard.unreadCount"
+								count={conversation.data.unreadCount}
+							>
+								{#snippet srOnly(text)}<span class="sr-only"
+										>{text}</span
+									>{/snippet}
+							</Rich>
+						</span>
 					</Badge>
 				{/if}
 			</Item.Actions>

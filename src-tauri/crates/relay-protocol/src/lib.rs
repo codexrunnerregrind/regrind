@@ -36,8 +36,8 @@ pub use message::{
 	RelayMessage, ENROLLMENT_DIGEST_BYTES,
 };
 pub use payload::{
-	conversation_posted_id, decide, tap_posted_id, Decision, Notify, PushKind,
-	PushText, Wording,
+	conversation_posted_id, decide, deeplink_target, query_parameter,
+	tap_posted_id, Decision, Notify, PushKind, PushText, Wording,
 };
 pub use registrar::{
 	Registrar, RelayAnswer, RelayOutcome, Settling, TokenRegistry,

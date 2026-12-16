@@ -13,6 +13,34 @@ pub struct RotateResult {
 	pub l_device_info: String,
 }
 
+/// A new device identity that keeps asking Grindr for the same language.
+pub async fn replacement_device(
+	client: &grindr::GrindrClient,
+) -> grindr::DeviceInfo {
+	let current = client.current_device().await;
+	let mut device = grindr::DeviceInfo::generate();
+	device.locale = current.locale;
+	device.accept_language = current.accept_language;
+	device
+}
+
+#[tauri::command]
+pub async fn set_api_language(
+	state: tauri::State<'_, AppState>,
+	language: String,
+	region: String,
+) -> Result<(), AppError> {
+	let client = state.client()?;
+	let before = client.current_device().await;
+	let device = client.set_language(&language, &region).await;
+	if device.accept_language != before.accept_language {
+		if let Some(profile_id) = state.active_profile_id() {
+			DeviceStorage::save(profile_id, &device)?;
+		}
+	}
+	Ok(())
+}
+
 #[tauri::command]
 pub async fn rotate_api_params(
 	state: tauri::State<'_, AppState>,
@@ -20,7 +48,7 @@ pub async fn rotate_api_params(
 ) -> Result<RotateResult, AppError> {
 	let client = state.client()?;
 
-	let new_device = grindr::DeviceInfo::generate();
+	let new_device = replacement_device(&client).await;
 	// A sign-in in flight owns no account yet, so there is nowhere to persist
 	// its device: it is written when the sign-in lands.
 	if let Some(profile_id) = state.active_profile_id() {

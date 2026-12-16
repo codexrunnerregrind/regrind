@@ -24,6 +24,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.lang.ref.WeakReference
 import org.json.JSONObject
+import org.opengrind.TalkBackWatch
 import org.opengrind.language.NativeLanguage
 import org.regrind.push.NotificationPermission
 import org.regrind.push.PushFirebase
@@ -50,6 +51,11 @@ class MainActivity : TauriActivity() {
 	private val mainHandler = Handler(Looper.getMainLooper())
 	private var pendingPushRoute: String? = null
 	private val hoverRepair = WebViewHoverRepair(context = this, webView = { webViewRef })
+	private val talkBack by lazy {
+		TalkBackWatch(context = this) { running ->
+			webViewRef?.evaluateJavascript("window.__AndroidOnTalkBackChange?.($running)", null)
+		}
+	}
 	private val flipPrivacy by lazy {
 		FlipPrivacy(this) {
 			webViewRef?.evaluateJavascript(
@@ -275,6 +281,8 @@ class MainActivity : TauriActivity() {
 		webView.isHapticFeedbackEnabled = false
 		webView.addJavascriptInterface(InsetsInterface(), "__AndroidInsets")
 		webView.addJavascriptInterface(BackInterface(), "__AndroidBack")
+		webView.addJavascriptInterface(talkBack, "__AndroidTalkBack")
+		talkBack.start()
 		webView.addJavascriptInterface(PushInterface(), "__RegrindPush")
 		webView.addJavascriptInterface(FlipInterface(), "__RegrindFlip")
 		// After Tauri's AppPlugin adds its back callback: only the last one added gets the gesture progress.
@@ -287,6 +295,11 @@ class MainActivity : TauriActivity() {
 		flushPushRoute(0)
 		handlePushIntent(intent)
 		maybeWarnAboutWebView()
+	}
+
+	override fun onDestroy() {
+		talkBack.stop()
+		super.onDestroy()
 	}
 
 	override fun onResume() {

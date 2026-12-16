@@ -57,12 +57,16 @@
 						class="ms-3"
 						bind:checked={redact}
 					/>
-					<span class="truncate">
+					<span class="text-left leading-snug">
 						{t("feedback.copyErrorConfirm.redact")}
 					</span>
 				</Label>
+				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 				<div
-					class="max-h-[max(40dvh,160px)] min-h-0 w-full overflow-auto border border-border/30"
+					role="region"
+					tabindex="0"
+					aria-label={t("feedback.copyErrorConfirm.a11y.preview")}
+					class="max-h-[max(40dvh,160px)] min-h-0 w-full overflow-auto border border-border/30 -outline-offset-2"
 				>
 					<pre
 						class="size-max rounded-none p-3 text-left text-xs whitespace-pre-wrap">{preview}</pre>

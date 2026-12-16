@@ -213,6 +213,10 @@ export const methods = {
 			"l-device-info": z.string(),
 		}),
 	},
+	set_api_language: {
+		request: z.object({ language: z.string(), region: z.string() }),
+		response: z.null(),
+	},
 	// The account that is active once this one is gone, or null when it was the
 	// last one signed in.
 	sign_out: { request: z.undefined(), response: profileIdSchema.nullable() },

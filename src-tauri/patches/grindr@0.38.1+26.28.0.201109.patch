@@ -42,7 +42,7 @@ index 4fe42e9..289b27e 100644
  	}
  }
 diff --git a/src/headers.rs b/src/headers.rs
-index 9c8b2e8..7bd620b 100644
+index e20d9f5..de3f913 100644
 --- a/src/headers.rs
 +++ b/src/headers.rs
 @@ -1,3 +1,5 @@
@@ -51,18 +51,14 @@ index 9c8b2e8..7bd620b 100644
  use wreq::header::{HeaderName, HeaderValue};
  
  use crate::device::DeviceInfo;
-@@ -8,22 +10,43 @@ use crate::error::GrindrError;
- /// Changing it is a breaking change (it can change how requests behave), so it
- /// bumps the crate's breaking version too. The `+<apk>` suffix on the package
+@@ -10,6 +12,25 @@ use crate::error::GrindrError;
  /// version mirrors this string but means nothing to Cargo on its own.
--pub const APP_VERSION: &str = "26.22.0.192710";
--pub(crate) const BUILD_NUMBER: &str = "192710";
-+pub const APP_VERSION: &str = "26.24.0.195444";
-+pub(crate) const BUILD_NUMBER: &str = "195444";
+ pub const APP_VERSION: &str = "26.28.0.201109";
+ pub(crate) const BUILD_NUMBER: &str = "201109";
 +
 +static APP_VERSION_OVERRIDE: RwLock<Option<String>> = RwLock::new(None);
 +
-+/// Sends `version` (e.g. `26.25.0.197000`) in place of [`APP_VERSION`] from
++/// Sends `version` (e.g. `26.29.0.203000`) in place of [`APP_VERSION`] from
 +/// the next request on; `None` goes back to it.
 +pub fn set_app_version(version: Option<String>) {
 +	*APP_VERSION_OVERRIDE
@@ -78,16 +74,10 @@ index 9c8b2e8..7bd620b 100644
 +		.clone()
 +		.unwrap_or_else(|| APP_VERSION.to_owned())
 +}
- const OKHTTP_USER_AGENT: &str = "okhttp/5.5.0";
+ const OKHTTP_USER_AGENT: &str = "okhttp/5.5.1";
  
  const MEDIA_ACCEPT: &str = "image/webp,image/*;q=0.8";
- 
- /// Builds the `User-Agent` the app sends, e.g.
--/// `grindr3/26.22.0.192710;192710;Free;Android 14;Pixel 8;Google`.
-+/// `grindr3/26.24.0.195444;195444;Free;Android 14;Pixel 8;Google`.
- ///
- /// `subscription_tier` is usually `"Free"`.
- pub fn build_user_agent(
+@@ -22,8 +43,10 @@ pub fn build_user_agent(
  	device: &DeviceInfo,
  	subscription_tier: &str,
  ) -> String {

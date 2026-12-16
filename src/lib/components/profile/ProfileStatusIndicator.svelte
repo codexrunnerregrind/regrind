@@ -40,7 +40,8 @@
 		{#if isVisiting}
 			<AirplaneTiltIcon weight="fill" class="size-3" />
 		{:else}
-			<span class="size-2 rounded-full bg-online"></span>
+			<span class="size-2 rounded-full bg-online forced-color-adjust-none"
+			></span>
 		{/if}
 		<span class="sr-only">{title}</span>
 	</div>

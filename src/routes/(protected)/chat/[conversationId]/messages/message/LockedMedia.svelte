@@ -1,6 +1,8 @@
 <script lang="ts">
 	import LockIcon from "phosphor-svelte/lib/LockIcon";
 
+	import { cn } from "#lib/util/utils.ts";
+
 	let {
 		class: className,
 		size = "md",
@@ -13,10 +15,10 @@
 </script>
 
 <div
-	class={[
+	class={cn(
 		"chat-media-tint flex size-full items-center justify-center rounded-xl",
 		className,
-	]}
+	)}
 >
 	<LockIcon
 		weight="fill"

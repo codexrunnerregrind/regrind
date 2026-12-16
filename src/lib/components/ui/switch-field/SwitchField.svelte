@@ -48,7 +48,7 @@
 		</span>
 	{/if}
 	<div class="grid min-w-0 grow gap-1.5 font-normal">
-		<p class="text-sm leading-none font-medium">{title}</p>
+		<p class="text-sm leading-snug font-medium">{title}</p>
 		{#if description !== undefined}
 			<p class="text-sm text-muted-foreground">
 				{description}

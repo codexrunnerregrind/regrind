@@ -480,8 +480,14 @@ export class ConversationState {
 		try {
 			// A region-gated refusal grants and sends again, unseen.
 			const toUserId = this.profile!.profileId;
+			const ref = tempId.replace(/^pending-/, "");
 			const sent = await withRegionGrant(() =>
-				sendBeforeSuspending({ toUserId, message, replyToMessageId }),
+				sendBeforeSuspending({
+					toUserId,
+					message,
+					replyToMessageId,
+					ref,
+				}),
 			);
 			if (this.#destroyed) return;
 			const msg = this.messages.find((m) => m.messageId === tempId);

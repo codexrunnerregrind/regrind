@@ -21,6 +21,8 @@
 		F26006DE3DA1630253A2674B /* libapp.a in Resources */ = {isa = PBXBuildFile; fileRef = A95C3576409D00E9793E5797 /* libapp.a */; };
 		F6B3441FE45B1E54BA09CFB9 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 04C410E122DCFD78C7B7D5CD /* WebKit.framework */; };
 		F8B006C1A6DA759FAEC25D16 /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8E9207576D4E967417A5DBBB /* UIKit.framework */; };
+		8F24DAD4E6E71CBB917EC8A4 /* PhotosUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C1611CD6AC95CE4395C461B6 /* PhotosUI.framework */; };
+		97995908DE48C48A3A3F573F /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3012C03D8DD9F2E116FB6CDB /* UserNotifications.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +45,8 @@
 		70E570E9C9D517912E41101F /* main.rs */ = {isa = PBXFileReference; path = main.rs; sourceTree = "<group>"; };
 		7BC715B4E517EFC458993030 /* assets */ = {isa = PBXFileReference; lastKnownFileType = folder; path = assets; sourceTree = SOURCE_ROOT; };
 		8E9207576D4E967417A5DBBB /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
+		C1611CD6AC95CE4395C461B6 /* PhotosUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = PhotosUI.framework; path = System/Library/Frameworks/PhotosUI.framework; sourceTree = SDKROOT; };
+		3012C03D8DD9F2E116FB6CDB /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
 		945C140FF298948FFB951EB6 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		98FA2B6834C5B74BC295E84E /* oauth_init.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = oauth_init.js; sourceTree = "<group>"; };
 		9B879D3699463B7FADDE2146 /* ws.rs */ = {isa = PBXFileReference; path = ws.rs; sourceTree = "<group>"; };
@@ -73,6 +77,8 @@
 				263006267A68CC4624675FC5 /* QuartzCore.framework in Frameworks */,
 				477958747936332C1C0EF88A /* Security.framework in Frameworks */,
 				F8B006C1A6DA759FAEC25D16 /* UIKit.framework in Frameworks */,
+				8F24DAD4E6E71CBB917EC8A4 /* PhotosUI.framework in Frameworks */,
+				97995908DE48C48A3A3F573F /* UserNotifications.framework in Frameworks */,
 				F6B3441FE45B1E54BA09CFB9 /* WebKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -205,6 +211,8 @@
 				EEC93743796E4ECF80423973 /* QuartzCore.framework */,
 				47BE5BC480CEE626C983CE29 /* Security.framework */,
 				8E9207576D4E967417A5DBBB /* UIKit.framework */,
+				C1611CD6AC95CE4395C461B6 /* PhotosUI.framework */,
+				3012C03D8DD9F2E116FB6CDB /* UserNotifications.framework */,
 				04C410E122DCFD78C7B7D5CD /* WebKit.framework */,
 			);
 			name = Frameworks;

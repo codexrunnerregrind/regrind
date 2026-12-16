@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { toast } from "svelte-sonner";
 
+	import { ProfileOutOfReachError } from "#lib/api/api-error.ts";
 	import { promptCopyError } from "#lib/api/error-copy.ts";
 	import { showErrorToast } from "#lib/api/error-toast.ts";
 	import { tieredFeature } from "#lib/api/error-urn.ts";
@@ -135,6 +136,7 @@
 		stackLength={layout?.stackLength ?? 1}
 		dayStart={layout?.dayStart}
 		status={message.status}
+		outOfReach={message.sendError instanceof ProfileOutOfReachError}
 		isRead={isOut &&
 		message.messageId === conversationState.messages[0]?.messageId
 			? conversationState.lastReadTimestamp === message.timestamp
