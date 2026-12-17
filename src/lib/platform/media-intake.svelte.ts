@@ -398,6 +398,19 @@ async function deliver<T>({
 	await discardStagedMedia(staged);
 }
 
+export async function stageFiles(files: File[]): Promise<PickedMedia[]> {
+	const staged: PickedMedia[] = [];
+	for (const file of withinSizeLimit(files)) {
+		try {
+			staged.push(await stageFile(file));
+		} catch (error) {
+			console.error(error);
+			toast.error(t("common.media.errors.readFailed"));
+		}
+	}
+	return staged;
+}
+
 async function stageFile(file: File): Promise<PickedMedia> {
 	const key = crypto.randomUUID();
 	const mimeType = file.type === "" ? null : file.type;

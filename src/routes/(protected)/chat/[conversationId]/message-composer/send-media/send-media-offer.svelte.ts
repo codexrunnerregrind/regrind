@@ -4,6 +4,7 @@ import { toast } from "svelte-sonner";
 import {
 	chatMediaFailureMessage,
 	uploadChatMediaFile,
+	uploadWatermarkedPhoto,
 } from "#lib/api/messaging/chat-media.ts";
 import { uploadRefusalMessage } from "#lib/api/methods.ts";
 import { t } from "#lib/i18n/index.ts";
@@ -16,19 +17,39 @@ import {
 import {
 	type ScreenedMedia,
 	screenMedia,
+	stageFiles,
 } from "#lib/platform/media-intake.svelte.ts";
 import { createSerialQueue } from "#lib/util/serial-queue.ts";
 import type { PickedMedia } from "#lib/platform/media-picker.ts";
-import { sendNowDraft } from "../attachments/drawer-drafts";
+import { sendNowDraft, type VideoViews } from "../attachments/drawer-drafts";
 import type { MessageComposerContext } from "../message-composer-context.svelte";
 
 export type OfferedMedia = ScreenedMedia & {
 	preview: MediaPreview | null;
 	previewing: boolean;
+	/** Photos: gone 10 seconds after opening. */
+	expiring: boolean;
+	/** Videos: how often the recipient may watch. */
+	views: VideoViews;
+	/** Photos: stamped "Taken on Grindr". */
+	takenOnGrindr: boolean;
 };
 
-async function upload({ media, inspection }: ScreenedMedia): Promise<number> {
+const SETTINGS = {
+	expiring: false,
+	views: "unlimited",
+	takenOnGrindr: false,
+} as const satisfies Pick<OfferedMedia, "expiring" | "views" | "takenOnGrindr">;
+
+async function upload({
+	media,
+	inspection,
+	takenOnGrindr,
+}: OfferedMedia): Promise<number> {
 	try {
+		if (takenOnGrindr && inspection.kind === "photo") {
+			return (await uploadWatermarkedPhoto(media)).mediaId;
+		}
 		return (await uploadChatMediaFile(media, { inspection })).mediaId;
 	} catch (error) {
 		toast.error(chatMediaFailureMessage(error));
@@ -40,6 +61,14 @@ export class SendMediaOffer {
 	items = $state<OfferedMedia[]>([]);
 	#conversationId = $state<string | null>(null);
 	#composers = $state.raw<MessageComposerContext[]>([]);
+
+	get conversationId(): string | null {
+		return this.#conversationId;
+	}
+
+	get recipient() {
+		return this.#composer()?.().recipient ?? null;
+	}
 
 	get sendable(): boolean {
 		const composer = this.#composer();
@@ -88,6 +117,7 @@ export class SendMediaOffer {
 		this.items.push(
 			...screened.map((item) => ({
 				...item,
+				...SETTINGS,
 				preview: null,
 				previewing: item.inspection.kind === "photo",
 			})),
@@ -115,6 +145,39 @@ export class SendMediaOffer {
 		}
 	}
 
+	/** Swaps a photo for its edited copy. */
+	async replace(item: OfferedMedia, blob: Blob): Promise<boolean> {
+		const type = blob.type === "" ? "image/jpeg" : blob.type;
+		const [media] = await stageFiles([
+			new File([blob], "edited.jpg", { type }),
+		]);
+		if (media === undefined) return false;
+		const [screened] = await screenMedia({ media: [media], videos: false });
+		if (screened === undefined) return false;
+		const index = this.items.indexOf(item);
+		if (index === -1) {
+			await discardStagedMedia([media]);
+			return false;
+		}
+		this.items[index] = {
+			...screened,
+			expiring: item.expiring,
+			views: item.views,
+			takenOnGrindr: item.takenOnGrindr,
+			preview: null,
+			previewing: true,
+		};
+		void discardStagedMedia([item.media]);
+		const replaced = this.items[index];
+		if (replaced !== undefined) void this.#loadPreview(replaced);
+		return true;
+	}
+
+	remove(item: OfferedMedia): void {
+		this.items = this.items.filter((offered) => offered !== item);
+		void discardStagedMedia([item.media]);
+	}
+
 	send(): void {
 		const composer = this.#composer();
 		if (composer === undefined) return;
@@ -122,11 +185,14 @@ export class SendMediaOffer {
 		this.items = [];
 		const inTurn = createSerialQueue();
 		void composer().sendMessages(
-			items.map(({ media, inspection, preview }) =>
+			items.map((item) =>
 				sendNowDraft({
-					inspection,
-					preview,
-					upload: () => inTurn(() => upload({ media, inspection })),
+					inspection: item.inspection,
+					preview: item.preview,
+					expiring: item.expiring,
+					views: item.views,
+					takenOnGrindr: item.takenOnGrindr,
+					upload: () => inTurn(() => upload(item)),
 				}),
 			),
 		);

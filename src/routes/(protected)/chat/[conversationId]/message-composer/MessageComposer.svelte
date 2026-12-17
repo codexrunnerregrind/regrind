@@ -9,6 +9,7 @@
 	import { draftFromMessage } from "#lib/model/messaging/messages.ts";
 	import { dismissOnBackGesture } from "#lib/platform/back-gesture-event.svelte.ts";
 	import { hapticImpact } from "#lib/platform/haptics.ts";
+	import { isMobilePlatform } from "#lib/platform/os.ts";
 	import { below } from "#lib/util/breakpoints.svelte.ts";
 	import { bottomChrome } from "#lib/util/screen-chrome.svelte.ts";
 	import type {
@@ -25,6 +26,7 @@
 	import ComposerSavedPhrases from "./ComposerSavedPhrases.svelte";
 	import ComposerSubmitButton from "./ComposerSubmitButton.svelte";
 	import { setMessageComposerContext } from "./message-composer-context.svelte";
+	import ComposerCameraTrigger from "./send-media/ComposerCameraTrigger.svelte";
 	import ComposerSendMedia from "./send-media/ComposerSendMedia.svelte";
 	import ComposerStickersTrigger from "./stickers/ComposerStickersTrigger.svelte";
 	import ComposerVoiceMessage from "./voice-message/ComposerVoiceMessage.svelte";
@@ -132,6 +134,11 @@
 	// caret above the page and the focus ring spills past the row.
 	const voiceOverField = $derived(voice.active || voice.reviewing);
 
+	const canCapture = isMobilePlatform();
+	const showMediaButtons = $derived(
+		canCapture && textContent === "" && !voiceOverField,
+	);
+
 	// Per property: the field-sizing fallback keeps its height inline too.
 	$effect(() => {
 		const field = textInput;
@@ -162,8 +169,10 @@
 		trigger?.focus();
 	}
 
+	const conversationState = getConversationState();
 	const composerContext = () => ({
 		conversationId,
+		recipient: conversationState().profile,
 		disabled,
 		sendMessages: onSend,
 		voice,
@@ -171,7 +180,7 @@
 	setMessageComposerContext(composerContext);
 	onDestroy(
 		sheets.bind({
-			conversationState: getConversationState(),
+			conversationState,
 			context: composerContext,
 			focusTrigger,
 		}),
@@ -195,9 +204,6 @@
 		onSubmit().catch((error) => console.error(error));
 	}}
 >
-	{#if replyTo}
-		<ComposerReplyPreview message={replyTo} onCancel={onCancelReply} />
-	{/if}
 	<!-- Picking a phrase replaces the draft outright rather than appending to it:
 	     the chips are openers, and a half-typed line is what you reached for one
 	     instead of. The field is deliberately not focused: the bar leaves the
@@ -216,6 +222,9 @@
 			);
 		}}
 	/>
+	{#if replyTo}
+		<ComposerReplyPreview message={replyTo} onCancel={onCancelReply} />
+	{/if}
 	<!-- One row: attach, field (stickers inside), send. `items-end` keeps the two
 	     buttons on the bottom line as the field grows to multiple lines. -->
 	<div class="relative flex w-full items-end gap-2">
@@ -251,6 +260,9 @@
 				/>
 			{/snippet}
 		</MessageTextInput>
+		{#if showMediaButtons}
+			<ComposerCameraTrigger />
+		{/if}
 		<!-- Fixed slot: mic and send cross-fade over each other, so without a
 		     reserved box the row would resize for a frame mid-swap. The mic stays
 		     put through a recording — swapping it out mid-hold would drop the

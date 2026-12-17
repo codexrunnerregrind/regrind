@@ -101,36 +101,57 @@ export function videoViewsControl(
 	};
 }
 
-// Pasted or dropped media, sent before its upload has finished.
+// Media sent straight from the device, before its upload has finished.
 export function sendNowDraft({
 	inspection,
 	preview,
 	upload,
+	expiring = false,
+	views = "repeat",
+	takenOnGrindr = false,
 }: {
 	inspection: MediaFileInspection & { kind: "photo" | "video" };
 	preview: MediaPreview | null;
 	upload: () => Promise<number>;
+	expiring?: boolean;
+	views?: VideoViews;
+	takenOnGrindr?: boolean;
 }): MessageDraft {
 	if (inspection.kind === "video") {
+		const maxViews = VIDEO_VIEWS[views];
+		const type = views === "unlimited" ? "NonExpiringVideo" : "Video";
 		return {
 			outbound: async () => ({
-				type: "Video",
-				body: {
-					mediaId: await upload(),
-					looping: false,
-					maxViews: VIDEO_VIEWS.repeat,
-				},
+				type,
+				body: { mediaId: await upload(), looping: false, maxViews },
 			}),
 			optimistic: {
-				type: "Video",
+				type,
 				body: {
 					mediaId: 0,
 					url: "",
 					contentType: "video/mp4",
 					length: inspection.durationMs ?? 0,
-					maxViews: VIDEO_VIEWS.repeat,
-					viewsRemaining: VIDEO_VIEWS.repeat,
+					maxViews,
+					viewsRemaining: maxViews,
 					looping: false,
+				},
+			},
+		};
+	}
+	if (expiring) {
+		return {
+			outbound: async () => ({
+				type: "ExpiringImage",
+				body: { mediaId: await upload(), expiring: true },
+			}),
+			optimistic: {
+				type: "ExpiringImage",
+				body: {
+					mediaId: 0,
+					url: preview?.dataUrl ?? "",
+					width: preview?.width ?? null,
+					height: preview?.height ?? null,
 				},
 			},
 		};
@@ -148,7 +169,7 @@ export function sendNowDraft({
 				width: preview?.width ?? null,
 				height: preview?.height ?? null,
 				imageHash: "",
-				takenOnGrindr: false,
+				takenOnGrindr,
 				createdAt: Date.now(),
 			},
 		},

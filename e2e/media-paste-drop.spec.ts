@@ -16,7 +16,6 @@ import { DRAWER } from "./support/drawer";
 
 const OVERLAY = '[data-slot="media-drop-overlay"]';
 const SPLIT_LAYOUT = '[data-slot="resizable-pane-group"]';
-const PREVIEW_BOX = '[data-slot="send-media-preview"]';
 const PHOTO_PREVIEW = "Preview of the photo to send";
 const HAVE_CURRENT_DATA = 2;
 
@@ -68,25 +67,6 @@ async function openChat(page: Page) {
 	const composer = page.getByPlaceholder("Write a message…");
 	await composer.waitFor({ timeout: 30_000 });
 	return composer;
-}
-
-async function drawnPhoto(
-	page: Page,
-	size: { width: number; height: number },
-): Promise<JSHandle<DataTransfer>> {
-	return page.evaluateHandle(async ({ width, height }) => {
-		const canvas = new OffscreenCanvas(width, height);
-		const context = canvas.getContext("2d");
-		if (context === null) throw new Error("No 2D context");
-		context.fillStyle = "#3a7";
-		context.fillRect(0, 0, width, height);
-		const blob = await canvas.convertToBlob({ type: "image/png" });
-		const transfer = new DataTransfer();
-		transfer.items.add(
-			new File([blob], "drawn.png", { type: "image/png" }),
-		);
-		return transfer;
-	}, size);
 }
 
 async function recordedVideo(page: Page): Promise<JSHandle<DataTransfer>> {
@@ -184,53 +164,6 @@ test.describe("pasting and dropping media", () => {
 
 		await expect(dialog).toHaveCount(0);
 		await expect(page.locator(MESSAGE_ROW)).toHaveCount(rows);
-	});
-
-	test("a single preview opens at the photo's shape, before the preview decodes", async ({
-		page,
-	}) => {
-		await openChat(page);
-
-		await paste(page, await drawnPhoto(page, { width: 400, height: 200 }));
-
-		const dialog = sendDialog(page);
-		const box = dialog.locator(PREVIEW_BOX);
-		await expect(box).toHaveCSS("aspect-ratio", "400 / 200");
-		await expect(dialog.getByRole("img")).toBeVisible();
-		const { framed, shown } = await box.evaluate((element) => ({
-			framed: element.getBoundingClientRect().toJSON() as DOMRect,
-			shown: element
-				.querySelector("img")
-				?.getBoundingClientRect()
-				.toJSON() as DOMRect,
-		}));
-		expect(shown, "the photo fills the box it opened with").toEqual(framed);
-		expect(framed.width / framed.height).toBeCloseTo(2, 1);
-	});
-
-	test("the preview's corners run parallel to the dialog's", async ({
-		page,
-	}) => {
-		await openChat(page);
-
-		await paste(page, PNG);
-
-		const dialog = sendDialog(page);
-		const radii = await dialog.locator(PREVIEW_BOX).evaluate((element) => {
-			const content = element.closest('[role="alertdialog"]');
-			if (content === null) throw new Error("No dialog");
-			const outer = getComputedStyle(content);
-			return {
-				expected:
-					parseFloat(outer.borderTopLeftRadius) -
-					parseFloat(outer.paddingTop),
-				actual: parseFloat(
-					getComputedStyle(element).borderTopLeftRadius,
-				),
-			};
-		});
-		expect(radii.expected).toBeGreaterThan(0);
-		expect(radii.actual).toBeCloseTo(radii.expected, 1);
 	});
 
 	test("a pasted video shows its first frame", async ({ page }) => {
@@ -368,7 +301,7 @@ test.describe("pasting and dropping media", () => {
 		);
 	});
 
-	test("many photos scroll inside the send dialog and keep Send on screen", async ({
+	test("many photos line up as thumbnails and keep Send on screen", async ({
 		page,
 	}) => {
 		await openChat(page);
@@ -382,24 +315,11 @@ test.describe("pasting and dropping media", () => {
 		await expect(
 			dialog.getByRole("button", { name: "Send" }),
 		).toBeInViewport({ ratio: 1 });
-		const previews = dialog.locator('[data-slot="send-media-previews"]');
-		await expect
-			.poll(() =>
-				previews.evaluate(
-					(element) => element.scrollHeight > element.clientHeight,
-				),
-			)
-			.toBe(true);
-		const overlaps = await previews.evaluate((element) => {
-			const tiles = [...element.children].map((tile) =>
-				tile.getBoundingClientRect(),
-			);
-			return tiles.filter((tile, index) => {
-				const below = tiles[index + 2];
-				return below !== undefined && tile.bottom > below.top + 0.5;
-			}).length;
-		});
-		expect(overlaps, "no tile runs into the row below it").toBe(0);
+		await expect(dialog.getByRole("button", { name: "Photo" })).toHaveCount(
+			8,
+		);
+		await dialog.getByRole("button", { name: "Photo" }).nth(2).click();
+		await expect(dialog.getByText("3 / 8")).toBeVisible();
 	});
 
 	test("a photo that can't be read leaves the send dialog with a reason", async ({

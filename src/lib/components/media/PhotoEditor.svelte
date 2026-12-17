@@ -21,11 +21,14 @@
 	let {
 		src,
 		watermark = false,
+		maxHeight = "38dvh",
 	}: {
 		src: string;
 		/** Draws the badge the server stamps on, so the crop can be framed
 		 *  around it rather than over it. */
 		watermark?: boolean;
+		/** CSS height the image may grow to. */
+		maxHeight?: string;
 	} = $props();
 
 	// Flips and rotations are kept as the list of what was asked for, not as the
@@ -246,7 +249,8 @@
 				src={preview}
 				alt="What is being added"
 				draggable="false"
-				class="block max-h-[38dvh] w-auto max-w-full object-contain select-none"
+				class="block w-auto max-w-full object-contain select-none"
+				style:max-height={maxHeight}
 			/>
 			<!-- Four panes rather than one enormous box-shadow around the crop:
 			     the shadow repainted a screen-sized area on every pointer move,

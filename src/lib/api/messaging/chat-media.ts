@@ -80,6 +80,16 @@ async function uploadChatMedia(
 	return response.jsonParsed(mediaUploadResponseSchema);
 }
 
+/** A photo for a message, stamped with the "Taken on Grindr" watermark. */
+export async function uploadWatermarkedPhoto(
+	media: PickedMedia,
+): Promise<MediaUploadResponse> {
+	return uploadChatMedia(await readMediaBytes(media), {
+		contentType: media.mimeType ?? PHOTO_CONTENT_TYPE,
+		takenOnGrindr: true,
+	});
+}
+
 /**
  * Uploads a voice note. Unlike a photo it never enters the drawer — a recording
  * is made to be sent, and there is nothing to pick it out of later.
@@ -226,6 +236,26 @@ function streamedUploadPath(inspection: MediaFileInspection): string {
 	return `/v5/chat/media/upload?${query}`;
 }
 
+let transcoding: Promise<boolean> | null = null;
+
+function transcodingSupported(): Promise<boolean> {
+	transcoding ??= videoTranscodingSupported().catch(() => false);
+	return transcoding;
+}
+
+function transcodeSource(media: PickedMedia): string | null {
+	switch (media.source) {
+		case "android":
+			return media.uri.uri;
+		case "desktop":
+			return media.path;
+		case "staged":
+			return `staged:${media.id}`;
+		case "demo":
+			return null;
+	}
+}
+
 export type UploadedChatMedia = MediaUploadResponse & {
 	contentType: string;
 	inspection: MediaFileInspection;
@@ -245,6 +275,18 @@ export async function uploadChatMediaFile(
 		const uploaded = demoUploadChatMedia({
 			bytes: await readMediaBytes(media),
 			contentType,
+		});
+		return { ...uploaded, contentType, inspection };
+	}
+	const source = inspection.kind === "video" ? transcodeSource(media) : null;
+	if (source !== null && (await transcodingSupported())) {
+		// A raw camera clip is past what the API takes; shrink it natively.
+		const uploaded = await uploadChatVideoFile({
+			source,
+			durationSeconds:
+				inspection.durationMs === undefined
+					? null
+					: Math.round(inspection.durationMs / 1000),
 		});
 		return { ...uploaded, contentType, inspection };
 	}
