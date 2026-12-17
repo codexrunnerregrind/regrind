@@ -251,7 +251,7 @@
 			"selfHostedBody": "Le serveur {{host}} traite vos notifications Grindr, qui peuvent révéler votre orientation sexuelle. Vous pouvez désactiver les notifications à tout moment pour retirer votre consentement."
 		},
 		"helper": {
-			"title": "Mode rapide",
+			"title": "Notifications push",
 			"notInstalled": "Nécessite l’application Open Grind Notifications",
 			"unavailable": "Non disponible dans cette version",
 			"off": "Obtenir des notifications instantanées via Open Grind Notifications",

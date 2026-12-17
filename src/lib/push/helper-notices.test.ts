@@ -17,7 +17,7 @@ vi.mock("svelte-sonner", () => ({ toast: { error: mocks.toastError } }));
 
 const STOPPED =
 	"Push notifications stopped because Open Grind’s server failed its security check.";
-const OUTDATED = "Update Open Grind to keep push notifications.";
+const OUTDATED = "Update ReGrind to keep push notifications.";
 const DAMAGED = "Push notifications stopped working. Set them up again.";
 const MISSING = "Open Grind Notifications isn’t installed";
 
@@ -45,7 +45,7 @@ afterEach(async () => {
 });
 
 describe("the helper notices on iOS", () => {
-	it("says Fast Mode stopped when the helper’s server fails its security check", () => {
+	it("says push notifications stopped when the helper’s server fails its security check", () => {
 		watchHelperNotices();
 
 		deliver("push-helper-stopped");
@@ -65,7 +65,7 @@ describe("the helper notices on iOS", () => {
 		});
 	});
 
-	it("asks to set Fast Mode up again when its ledger was damaged", () => {
+	it("asks to set push notifications up again when its ledger was damaged", () => {
 		watchHelperNotices();
 
 		deliver("push-helper-damaged");
@@ -75,7 +75,7 @@ describe("the helper notices on iOS", () => {
 		});
 	});
 
-	it("says the helper isn’t installed when Fast Mode can’t be turned on again without it", () => {
+	it("says the helper isn’t installed when push notifications can’t be turned on again without it", () => {
 		watchHelperNotices();
 
 		deliver("push-helper-missing");

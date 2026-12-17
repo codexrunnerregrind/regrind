@@ -131,9 +131,9 @@
 		"errors": {
 			"relayDestinationRejected": "Сервер Open Grind не может доставлять в ваше приложение UnifiedPush. Попробуйте другое приложение UnifiedPush.",
 			"relayDestinationFull": "Слишком много установок уже используют этот адрес UnifiedPush. Попробуйте другое приложение UnifiedPush.",
-			"relayStopped": "Быстрый режим перестал работать. Произведите настройку снова.",
-			"relayStoppedUnverified": "Быстрый режим перестал работать, потому что сервер Open Grind не прошел проверку безопасности.",
-			"relayStoppedOutdated": "Обновите Open Grind, чтобы использовать быстрый режим уведомлений.",
+			"relayStopped": "Push-уведомления перестали работать. Настройте их снова.",
+			"relayStoppedUnverified": "Push-уведомления перестали работать, потому что сервер Open Grind не прошел проверку безопасности.",
+			"relayStoppedOutdated": "Обновите ReGrind, чтобы получать push-уведомления.",
 			"relayStoppedAction": "Настроить",
 			"relayUpdateAction": "Обновить",
 			"apnsRegistrationFailed": "Не удалось зарегистрироваться для уведомлений. Попробуйте еще раз.",
@@ -146,7 +146,7 @@
 			"relayServerUnavailable": "Сервер Open Grind не отвечает. Попробуйте снова позднее.",
 			"relayServerUnverified": "Сервер Open Grind не прошел проверку безопасности, поэтому Open Grind ничего ему не отправил.",
 			"relayEnrollmentExists": "На сервере Open Grind уже существует эта привязка. Попробуйте снова.",
-			"relayStoppedServerChanged": "Быстрый режим отключен, потому что эта версия использует другой сервер пуш-уведомлений."
+			"relayStoppedServerChanged": "Push-уведомления отключены, потому что эта версия использует другой сервер push-уведомлений."
 		},
 		"paused": "Уведомления приостановлены, пока вы не откроете Open Grind."
 	},

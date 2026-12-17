@@ -185,7 +185,7 @@
 			"relayEnrollmentExists": "Open Grind’s server already has this setup. Try again.",
 			"relayStopped": "Push notifications stopped working. Set them up again.",
 			"relayStoppedUnverified": "Push notifications stopped because Open Grind’s server failed its security check.",
-			"relayStoppedOutdated": "Update Open Grind to keep push notifications.",
+			"relayStoppedOutdated": "Update ReGrind to keep push notifications.",
 			"relayStoppedServerChanged": "Push notifications are off because this version uses a different push server.",
 			"relayStoppedAction": "Set up",
 			"relayUpdateAction": "Update"
