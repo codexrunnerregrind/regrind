@@ -25,7 +25,8 @@ const noticeToasts = {
 	{ message: PlainMessageKey; id: string }
 >;
 
-const NOTIFICATION_SETTINGS = "/settings/app";
+export const PUSH_SETTING_ID = "push-notifications";
+const PUSH_SETTING_HREF = `/settings/app#${PUSH_SETTING_ID}`;
 
 export function watchHelperNotices(): () => void {
 	switch (currentPlatform()) {
@@ -36,7 +37,7 @@ export function watchHelperNotices(): () => void {
 					id,
 					action: {
 						label: t(pushFailures.relayStoppedAction),
-						onClick: () => void goto(NOTIFICATION_SETTINGS),
+						onClick: () => void goto(PUSH_SETTING_HREF),
 					},
 				});
 			});

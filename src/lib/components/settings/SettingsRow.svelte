@@ -17,6 +17,7 @@
 		destructive = false,
 		disabled = false,
 		as,
+		id,
 	}: {
 		title: string;
 		description?: string;
@@ -34,6 +35,7 @@
 		disabled?: boolean;
 		/** Force the element type. `label` makes the whole row drive a control. */
 		as?: "label" | "div";
+		id?: string;
 	} = $props();
 
 	const tag = $derived(
@@ -54,6 +56,7 @@
      the click target is always a natively interactive element. -->
 <svelte:element
 	this={tag}
+	{id}
 	href={tag === "a" ? href : undefined}
 	target={tag === "a" && external ? "_blank" : undefined}
 	rel={tag === "a" && external ? "nofollow noreferrer noopener" : undefined}

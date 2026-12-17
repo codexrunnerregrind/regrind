@@ -8,6 +8,7 @@
 	import { Spinner } from "#lib/components/ui/spinner/index.ts";
 	import { type PlainMessageKey, t } from "#lib/i18n/index.ts";
 	import { pushFailures } from "#lib/push/error-copy.ts";
+	import { PUSH_SETTING_ID } from "#lib/push/helper-notices.ts";
 	import {
 		cancelHelperPairing,
 		followHelperState,
@@ -88,11 +89,16 @@
 	const description = $derived(descriptionKeys[shown]);
 	const action = $derived(running ?? actions[shown]);
 
-	onMount(() =>
-		followHelperState((next) => {
+	onMount(() => {
+		// Mounts after the page's own hash scroll, so a toast link lands here.
+		if (location.hash === `#${PUSH_SETTING_ID}`)
+			document
+				.getElementById(PUSH_SETTING_ID)
+				?.scrollIntoView({ block: "center" });
+		return followHelperState((next) => {
 			shown = next;
-		}),
-	);
+		});
+	});
 
 	async function perform(chosen: HelperAction): Promise<void> {
 		if (running !== null) return;
@@ -112,6 +118,7 @@
 </script>
 
 <SettingsRow
+	id={PUSH_SETTING_ID}
 	title={t("settings.notifications.helper.title")}
 	description={description === null ? undefined : t(description)}
 	href={shown === "notInstalled" ? NOTIFICATIONS_GUIDE : undefined}

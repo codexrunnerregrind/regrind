@@ -148,7 +148,9 @@ describe("the helper notice button", () => {
 		>;
 		options.action.onClick();
 
-		expect(mocks.goto).toHaveBeenCalledExactlyOnceWith("/settings/app");
+		expect(mocks.goto).toHaveBeenCalledExactlyOnceWith(
+			"/settings/app#push-notifications",
+		);
 	});
 });
 
