@@ -188,6 +188,10 @@ export const methods = {
 		request: z.undefined(),
 		response: signInResultSchema,
 	},
+	sign_in_with_apple: {
+		request: z.undefined(),
+		response: signInResultSchema,
+	},
 	account_restriction: {
 		request: z.undefined(),
 		response: restrictionSchema.nullish(),

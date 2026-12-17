@@ -1,8 +1,8 @@
 diff --git a/src/auth.rs b/src/auth.rs
-index 4fe42e9..289b27e 100644
+index 2253147..d683c2b 100644
 --- a/src/auth.rs
 +++ b/src/auth.rs
-@@ -369,7 +369,7 @@ pub(crate) struct RefreshGate {
+@@ -372,7 +372,7 @@ pub(crate) struct RefreshGate {
  	failures: u32,
  	retry_at: Option<Instant>,
  	reported: bool,
@@ -11,7 +11,7 @@ index 4fe42e9..289b27e 100644
  }
  
  const REFRESH_COOLDOWNS: [Duration; 4] = [
-@@ -381,7 +381,8 @@ const REFRESH_COOLDOWNS: [Duration; 4] = [
+@@ -384,7 +384,8 @@ const REFRESH_COOLDOWNS: [Duration; 4] = [
  
  impl RefreshGate {
  	fn blocked(&self) -> bool {
@@ -21,7 +21,7 @@ index 4fe42e9..289b27e 100644
  			|| self.retry_at.is_some_and(|at| Instant::now() < at)
  	}
  
-@@ -393,7 +394,9 @@ impl RefreshGate {
+@@ -396,7 +397,9 @@ impl RefreshGate {
  
  	fn record_failure_of(&mut self, error: &GrindrError) {
  		self.record_failure();
@@ -32,7 +32,7 @@ index 4fe42e9..289b27e 100644
  	}
  
  	fn clear_backoff(&mut self) {
-@@ -403,7 +406,7 @@ impl RefreshGate {
+@@ -406,7 +409,7 @@ impl RefreshGate {
  
  	fn take_owed_recovery(&mut self) -> bool {
  		self.clear_backoff();

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiApple from "@icons-pack/svelte-simple-icons/icons/SiApple";
 	import { goto } from "$app/navigation";
 	import { toast } from "svelte-sonner";
 	import z from "zod";
@@ -25,12 +26,15 @@
 	import { type PlainMessageKey, t } from "#lib/i18n/index.ts";
 	import { isAndroidPlatform } from "#lib/platform/os.ts";
 
-	type OauthProvider = "google" | "facebook";
+	type OauthProvider = "google" | "facebook" | "apple";
 
 	const oauthProviders: Record<
 		OauthProvider,
 		{
-			method: "sign_in_with_google" | "sign_in_with_facebook";
+			method:
+				| "sign_in_with_google"
+				| "sign_in_with_facebook"
+				| "sign_in_with_apple";
 			label: string;
 			failures: Record<string, () => void>;
 		}
@@ -64,6 +68,16 @@
 					),
 				"facebook-unverified": () =>
 					toast.error(t("auth.signIn.facebook.errors.unverified")),
+			},
+		},
+		apple: {
+			method: "sign_in_with_apple",
+			label: "Apple",
+			failures: {
+				"apple-dialog-error": () =>
+					toast.error(t("auth.signIn.apple.errors.dialogError")),
+				"apple-unverified": () =>
+					toast.error(t("auth.signIn.apple.errors.unverified")),
 			},
 		},
 	};
@@ -353,6 +367,22 @@
 					</svg>
 				{/if}
 				Continue with Facebook
+			</Button>
+
+			<Button
+				type="button"
+				variant="outline"
+				class="h-13 w-full gap-3 rounded-xl text-base"
+				disabled={submitting !== false}
+				aria-busy={submitting === "apple"}
+				onclick={() => signInWith("apple")}
+			>
+				{#if submitting === "apple"}
+					<Spinner aria-hidden="true" />
+				{:else}
+					<SiApple class="size-5" aria-hidden="true" />
+				{/if}
+				Continue with Apple
 			</Button>
 		</div>
 	</div>

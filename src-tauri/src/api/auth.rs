@@ -171,6 +171,17 @@ pub async fn sign_in_with_facebook(
 }
 
 #[tauri::command]
+pub async fn sign_in_with_apple(
+	app: tauri::AppHandle,
+	state: tauri::State<'_, AppState>,
+) -> Result<SignInResult, AppError> {
+	let code = super::apple_oauth::fetch_apple_authorization_code(&app).await?;
+	let result = state.client()?.sign_in_with_apple(&code).await?;
+	commit_signed_in(&app, &result.profile_id).await?;
+	Ok(SignInResult::from(result))
+}
+
+#[tauri::command]
 pub async fn refresh_session(
 	state: tauri::State<'_, AppState>,
 	geohash: Option<String>,
@@ -197,6 +208,7 @@ pub async fn sign_out(
 	media: tauri::State<'_, MediaProxy>,
 ) -> Result<Option<u64>, AppError> {
 	super::facebook_oauth::forget_sign_in_profile(&app).await;
+	super::apple_oauth::forget_sign_in_profile(&app).await;
 	let Some(profile_id) = state.active_profile_id() else {
 		// Nothing is signed in; a sign-in in flight is simply abandoned.
 		super::accounts::account_add_cancel(state).await?;

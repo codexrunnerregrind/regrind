@@ -59,6 +59,7 @@ const brands = [
 	"Grindr",
 	"Google",
 	"Facebook",
+	"Apple",
 	"Instagram",
 	"Android",
 	"Linux",

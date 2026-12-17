@@ -1,0 +1,6 @@
+- Sign in with Apple added
+- Added bypass for favoriting, tapping and messaging profiles that Grindr now limits by distance
+- Fixed tags, genders and pronouns always showing in English
+- Fixed photo grids showing two columns on 320px screens
+
+Full changelog: https://s.opengrind.org/changelogs/v0.1.0-rc.2.1

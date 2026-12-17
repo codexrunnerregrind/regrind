@@ -6,8 +6,8 @@ import { $ } from "bun";
 const CRATES = [
 	{
 		name: "grindr",
-		version: "0.38.1+26.28.0.201109",
-		sha256: "2f7f9b0123fe79eb4c0db14f35fc4918ad196d040067c3e0a5e33c07bc48cfe8",
+		version: "0.38.2+26.28.0.201109",
+		sha256: "fd3b090433790cf87b20f47c693c38f48ea875b75ed9b75052055e2465a36701",
 		keep: ["Cargo.toml", "LICENSE", "src"],
 	},
 	{

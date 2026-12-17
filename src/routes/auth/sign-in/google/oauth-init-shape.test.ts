@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-const VENDOR = "src-tauri/vendor/grindr-google-oauth-webextension/shared";
 const INIT = "src-tauri/src/api/google_oauth/oauth_init.js";
+const RELAY =
+	"src-tauri/vendor/grindr-google-oauth-webextension/shared/google-relay.js";
+const RESULT_URL = "https://web.grindr.com/__open_grind_oauth__";
 
 const read = (path: string) => readFileSync(path, "utf8");
 
@@ -10,13 +12,31 @@ const read = (path: string) => readFileSync(path, "utf8");
 const compile = (source: string) => new Function(source);
 
 const buildScript = (config: unknown) =>
-	`${read(`${VENDOR}/gis-core.js`)}\n${read(`${VENDOR}/oauth-ui.js`)}\n(${read(INIT)})(${JSON.stringify(config)});`;
+	`${read(RELAY)}\n(${read(INIT)})(${JSON.stringify(config)});`;
+
+const runOn = (origin: string) => {
+	const replace = vi.fn<(url: string) => void>();
+	// eslint-disable-next-line @typescript-eslint/no-implied-eval
+	new Function("location", buildScript({ nonce: "abc123" }))({
+		origin,
+		replace,
+	});
+	return replace;
+};
+
+type Opener = { postMessage: (data: unknown, origin: string) => void };
+
+const originalOpener = Object.getOwnPropertyDescriptor(window, "opener");
+
+afterEach(() => {
+	if (originalOpener) Object.defineProperty(window, "opener", originalOpener);
+	else Reflect.deleteProperty(window, "opener");
+	Reflect.deleteProperty(window, "__grindrGoogleRelay");
+});
 
 describe("google oauth init script", () => {
 	it("parses as JavaScript once assembled the way web.rs assembles it", () => {
-		expect(() =>
-			compile(buildScript({ css: "body{}", nonce: "abc123" })),
-		).not.toThrow();
+		expect(() => compile(buildScript({ nonce: "abc123" }))).not.toThrow();
 	});
 
 	it("is a function expression taking the config argument", () => {
@@ -25,25 +45,38 @@ describe("google oauth init script", () => {
 		expect((init as (config: unknown) => void).length).toBe(1);
 	});
 
-	it("waits for the document element before mounting the overlay", async () => {
-		const html = document.documentElement;
-		// eslint-disable-next-line @typescript-eslint/no-implied-eval
-		const run = new Function(
-			"location",
-			buildScript({ css: "body{}", nonce: "abc123" }),
+	it("leaves pages other than Google's alone and removes the relay global", () => {
+		const addEventListener = vi.spyOn(window, "addEventListener");
+		runOn("https://web.grindr.com");
+		expect(addEventListener).not.toHaveBeenCalledWith(
+			"message",
+			expect.anything(),
+			true,
 		);
-		document.removeChild(html);
-		try {
-			run({ origin: "https://web.grindr.com" });
-			expect(document.documentElement).toBeNull();
-			document.appendChild(html);
-			await new Promise((resolve) => setTimeout(resolve));
-			expect(html.classList.contains("grindr-oauth-active")).toBe(true);
-		} finally {
-			if (!document.documentElement) document.appendChild(html);
-			html.classList.remove("grindr-oauth-active");
-			html.querySelector(".grindr-oauth-overlay")?.remove();
-		}
+		expect("__grindrGoogleRelay" in window).toBe(false);
+		addEventListener.mockRestore();
+	});
+
+	it("hands Google's token to Rust on the result URL with the nonce", () => {
+		const replace = runOn("https://accounts.google.com");
+		(window.opener as Opener).postMessage(
+			{ authResult: { access_token: "ya29.a/b" } },
+			"https://web.grindr.com",
+		);
+		expect(replace).toHaveBeenCalledExactlyOnceWith(
+			`${RESULT_URL}?nonce=abc123&token=ya29.a%2Fb`,
+		);
+	});
+
+	it("reports a refused sign-in as canceled", () => {
+		const replace = runOn("https://accounts.google.com");
+		(window.opener as Opener).postMessage(
+			{ error: "access_denied" },
+			"https://web.grindr.com",
+		);
+		expect(replace).toHaveBeenCalledExactlyOnceWith(
+			`${RESULT_URL}?nonce=abc123&error=Sign-in%20canceled`,
+		);
 	});
 
 	it("never reads the nonce or stylesheet off window", () => {
@@ -52,8 +85,8 @@ describe("google oauth init script", () => {
 		expect(source).toContain("config.nonce");
 	});
 
-	it("origin-checks the postMessage listener", () => {
-		expect(read(INIT)).toContain("event.origin !== GOOGLE_ORIGIN");
+	it("takes Google's page messages only from Google's origin", () => {
+		expect(read(RELAY)).toContain("event.origin === GOOGLE_ORIGIN");
 	});
 
 	it("does not patch HTMLFormElement", () => {

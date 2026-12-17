@@ -35,7 +35,13 @@
 		open = $bindable(),
 		target,
 		onBlock,
-	}: { open: boolean; target: ReportTarget; onBlock?: () => void } = $props();
+		initialReason = null,
+	}: {
+		open: boolean;
+		target: ReportTarget;
+		initialReason?: ReportReason | null;
+		onBlock?: () => void;
+	} = $props();
 
 	const reasonKeys = {
 		SPAM: "profile.report.reason.spam",
@@ -112,7 +118,7 @@
 	$effect(() => {
 		if (!open) return;
 		untrack(() => {
-			reason = null;
+			reason = initialReason;
 			locations = [...(presetLocations[target.kind] ?? [])];
 			comment = "";
 			submitted = false;

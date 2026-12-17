@@ -1,4 +1,5 @@
 pub mod accounts;
+pub mod apple_oauth;
 pub mod auth;
 pub mod client;
 pub mod facebook_oauth;

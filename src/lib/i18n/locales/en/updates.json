@@ -107,6 +107,7 @@
 		"manualInstall": "The update is ready in Finder",
 		"updatedTo": "Updated to {{tag}}",
 		"changelog": "Tap to see changelog",
+		"downloadFromRelease": "Tap to download it from the release page",
 		"upToDate": "ReGrind is up to date"
 	},
 	"errors": {

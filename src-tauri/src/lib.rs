@@ -281,6 +281,8 @@ pub fn run() {
 		.plugin(api::google_oauth::plugin())
 		.plugin(api::facebook_oauth::plugin());
 
+	let builder = builder.plugin(api::apple_oauth::plugin());
+
 	#[cfg(any(target_os = "android", desktop))]
 	let builder = builder.plugin(api::update::plugin());
 
@@ -303,6 +305,7 @@ pub fn run() {
             api::auth::sign_in_with_google_handoff,
             api::auth::discard_google_handoff,
             api::auth::sign_in_with_facebook,
+            api::auth::sign_in_with_apple,
             api::auth::refresh_session,
             api::auth::sign_out,
             api::auth::account_restriction,
