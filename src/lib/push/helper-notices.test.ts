@@ -9,17 +9,25 @@ const mocks = vi.hoisted(() => ({
 	listen: vi.fn(),
 	unlisten: vi.fn(),
 	toastError: vi.fn(),
+	goto: vi.fn(),
 	handlers: new Map<string, (event: { payload: unknown }) => void>(),
 }));
 
 vi.mock("@tauri-apps/api/event", () => ({ listen: mocks.listen }));
 vi.mock("svelte-sonner", () => ({ toast: { error: mocks.toastError } }));
+vi.mock("$app/navigation", () => ({ goto: mocks.goto }));
 
 const STOPPED =
 	"Push notifications stopped because Open Grind’s server failed its security check.";
 const OUTDATED = "Update ReGrind to keep push notifications.";
 const DAMAGED = "Push notifications stopped working. Set them up again.";
 const MISSING = "Open Grind Notifications isn’t installed";
+
+const SET_UP = { label: "Set up", onClick: expect.any(Function) };
+
+function shown(id: string) {
+	return { id, action: SET_UP };
+}
 
 function deliver(event: string): void {
 	const handler = mocks.handlers.get(event);
@@ -50,9 +58,10 @@ describe("the helper notices on iOS", () => {
 
 		deliver("push-helper-stopped");
 
-		expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith(STOPPED, {
-			id: "push-helper-stopped",
-		});
+		expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith(
+			STOPPED,
+			shown("push-helper-stopped"),
+		);
 	});
 
 	it("asks for an update when the helper’s server runs an unapproved image", () => {
@@ -60,9 +69,10 @@ describe("the helper notices on iOS", () => {
 
 		deliver("push-helper-outdated");
 
-		expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith(OUTDATED, {
-			id: "push-helper-outdated",
-		});
+		expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith(
+			OUTDATED,
+			shown("push-helper-outdated"),
+		);
 	});
 
 	it("asks to set push notifications up again when its ledger was damaged", () => {
@@ -70,9 +80,10 @@ describe("the helper notices on iOS", () => {
 
 		deliver("push-helper-damaged");
 
-		expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith(DAMAGED, {
-			id: "push-helper-damaged",
-		});
+		expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith(
+			DAMAGED,
+			shown("push-helper-damaged"),
+		);
 	});
 
 	it("says the helper isn’t installed when push notifications can’t be turned on again without it", () => {
@@ -80,9 +91,10 @@ describe("the helper notices on iOS", () => {
 
 		deliver("push-helper-missing");
 
-		expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith(MISSING, {
-			id: "push-helper-missing",
-		});
+		expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith(
+			MISSING,
+			shown("push-helper-missing"),
+		);
 	});
 
 	it("keeps each notice under its own toast", () => {
@@ -95,11 +107,11 @@ describe("the helper notices on iOS", () => {
 		deliver("push-helper-stopped");
 
 		expect(mocks.toastError.mock.calls).toEqual([
-			[STOPPED, { id: "push-helper-stopped" }],
-			[OUTDATED, { id: "push-helper-outdated" }],
-			[DAMAGED, { id: "push-helper-damaged" }],
-			[MISSING, { id: "push-helper-missing" }],
-			[STOPPED, { id: "push-helper-stopped" }],
+			[STOPPED, shown("push-helper-stopped")],
+			[OUTDATED, shown("push-helper-outdated")],
+			[DAMAGED, shown("push-helper-damaged")],
+			[MISSING, shown("push-helper-missing")],
+			[STOPPED, shown("push-helper-stopped")],
 		]);
 	});
 
@@ -123,6 +135,20 @@ describe("the helper notices on iOS", () => {
 		expect(mocks.toastError).toHaveBeenCalledTimes(4);
 		for (const [message] of mocks.toastError.mock.calls)
 			expect(message).toMatch(PSEUDO_MESSAGE);
+	});
+});
+
+describe("the helper notice button", () => {
+	it("opens the notification settings", () => {
+		watchHelperNotices();
+
+		deliver("push-helper-damaged");
+		const options = mocks.toastError.mock.lastCall?.[1] as ReturnType<
+			typeof shown
+		>;
+		options.action.onClick();
+
+		expect(mocks.goto).toHaveBeenCalledExactlyOnceWith("/settings/app");
 	});
 });
 

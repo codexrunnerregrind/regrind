@@ -1,3 +1,4 @@
+import { goto } from "$app/navigation";
 import { toast } from "svelte-sonner";
 
 import { type PlainMessageKey, t } from "#lib/i18n/index.ts";
@@ -24,12 +25,20 @@ const noticeToasts = {
 	{ message: PlainMessageKey; id: string }
 >;
 
+const NOTIFICATION_SETTINGS = "/settings/app";
+
 export function watchHelperNotices(): () => void {
 	switch (currentPlatform()) {
 		case "ios":
 			return followHelperNotices((notice) => {
 				const { message, id } = noticeToasts[notice];
-				toast.error(t(message), { id });
+				toast.error(t(message), {
+					id,
+					action: {
+						label: t(pushFailures.relayStoppedAction),
+						onClick: () => void goto(NOTIFICATION_SETTINGS),
+					},
+				});
 			});
 		case "android":
 		case "linux":
