@@ -4,7 +4,7 @@ import { toast } from "svelte-sonner";
 import { type PlainMessageKey, t } from "#lib/i18n/index.ts";
 import { currentPlatform } from "#lib/platform/os.ts";
 import { pushFailures } from "./error-copy";
-import { followHelperNotices, type HelperNotice } from "./helper";
+import { followHelperNotices, type HelperNotice, helperState } from "./helper";
 
 const noticeToasts = {
 	stopped: {
@@ -47,4 +47,32 @@ export function watchHelperNotices(): () => void {
 		case "windows":
 			return () => {};
 	}
+}
+
+const SETUP_OFFERED_KEY = "push-helper-setup-offered";
+
+/** Once per install on iOS, points a user without push at its setting. */
+export function offerHelperSetup(): () => void {
+	if (currentPlatform() !== "ios") return () => {};
+	if (localStorage.getItem(SETUP_OFFERED_KEY) !== null) return () => {};
+	let released = false;
+	helperState()
+		.then((state) => {
+			if (released) return;
+			localStorage.setItem(SETUP_OFFERED_KEY, "1");
+			if (state !== "off" && state !== "notInstalled") return;
+			toast.info(t("settings.notifications.helper.title"), {
+				id: "push-helper-setup",
+				description: t("settings.notifications.helper.off"),
+				duration: 10_000,
+				action: {
+					label: t(pushFailures.relayStoppedAction),
+					onClick: () => void goto(PUSH_SETTING_HREF),
+				},
+			});
+		})
+		.catch(() => {});
+	return () => {
+		released = true;
+	};
 }

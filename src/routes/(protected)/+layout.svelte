@@ -18,6 +18,7 @@
 	import { listenForPrivacyFlips } from "#lib/privacy/flip-privacy.svelte.ts";
 	import { privacyFeatureOn } from "#lib/privacy/image-privacy.svelte.ts";
 	import PrivacyToggleButton from "#lib/privacy/PrivacyToggleButton.svelte";
+	import { offerHelperSetup } from "#lib/push/helper-notices.ts";
 	import { watchHelperTaps } from "#lib/push/helper-taps.ts";
 	import { guardDeletedPages } from "#lib/util/deleted-pages.ts";
 	import { retryBrokenMediaWhenOnline } from "#lib/util/media-retry-signals.ts";
@@ -52,6 +53,7 @@
 	guardDeletedPages();
 
 	$effect(() => watchHelperTaps());
+	$effect(() => offerHelperSetup());
 	$effect(() => listenForPrivacyFlips());
 	$effect(() => startOnlineHeartbeat());
 	$effect(() => retryBrokenMediaWhenOnline());

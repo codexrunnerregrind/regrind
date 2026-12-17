@@ -3,18 +3,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PSEUDO_MESSAGE } from "#lib/i18n/fixtures/pseudo-message.ts";
 import { setLocale, SOURCE_LOCALE } from "#lib/i18n/index.ts";
 import { resetPlatform, runningOn } from "#lib/test/platform.ts";
-import { watchHelperNotices } from "./helper-notices";
+import { offerHelperSetup, watchHelperNotices } from "./helper-notices";
 
 const mocks = vi.hoisted(() => ({
 	listen: vi.fn(),
 	unlisten: vi.fn(),
 	toastError: vi.fn(),
+	toastInfo: vi.fn(),
+	invoke: vi.fn(),
 	goto: vi.fn(),
 	handlers: new Map<string, (event: { payload: unknown }) => void>(),
 }));
 
 vi.mock("@tauri-apps/api/event", () => ({ listen: mocks.listen }));
-vi.mock("svelte-sonner", () => ({ toast: { error: mocks.toastError } }));
+vi.mock("svelte-sonner", () => ({
+	toast: { error: mocks.toastError, info: mocks.toastInfo },
+}));
+vi.mock("@tauri-apps/api/core", () => ({ invoke: mocks.invoke }));
 vi.mock("$app/navigation", () => ({ goto: mocks.goto }));
 
 const STOPPED =
@@ -152,6 +157,77 @@ describe("the helper notice button", () => {
 			"/settings/app#push-notifications",
 		);
 	});
+});
+
+describe("the first-run setup offer", () => {
+	beforeEach(() => localStorage.clear());
+
+	function answering(state: string): void {
+		mocks.invoke.mockResolvedValue({ state });
+	}
+
+	it.each(["off", "notInstalled"])(
+		"points to the setting when push is %s",
+		async (state) => {
+			answering(state);
+
+			offerHelperSetup();
+
+			await vi.waitFor(() =>
+				expect(mocks.toastInfo).toHaveBeenCalledExactlyOnceWith(
+					"Push notifications",
+					expect.objectContaining({ action: SET_UP }),
+				),
+			);
+		},
+	);
+
+	it("stays quiet when push is already on", async () => {
+		answering("paired");
+
+		offerHelperSetup();
+
+		await vi.waitFor(() =>
+			expect(
+				localStorage.getItem("push-helper-setup-offered"),
+			).not.toBeNull(),
+		);
+		expect(mocks.toastInfo).not.toHaveBeenCalled();
+	});
+
+	it("offers only once", async () => {
+		answering("off");
+
+		offerHelperSetup();
+		await vi.waitFor(() => expect(mocks.toastInfo).toHaveBeenCalledOnce());
+		offerHelperSetup();
+		await Promise.resolve();
+
+		expect(mocks.invoke).toHaveBeenCalledOnce();
+		expect(mocks.toastInfo).toHaveBeenCalledOnce();
+	});
+
+	it("offers nothing once released before the state arrives", async () => {
+		answering("off");
+
+		offerHelperSetup()();
+		await Promise.resolve();
+		await Promise.resolve();
+
+		expect(mocks.toastInfo).not.toHaveBeenCalled();
+		expect(localStorage.getItem("push-helper-setup-offered")).toBeNull();
+	});
+
+	it.each(["android", "linux", "macos", "windows"] as const)(
+		"never asks on %s",
+		(platform) => {
+			runningOn(platform);
+
+			offerHelperSetup()();
+
+			expect(mocks.invoke).not.toHaveBeenCalled();
+		},
+	);
 });
 
 describe("the helper notices elsewhere", () => {
