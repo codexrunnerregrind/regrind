@@ -38,6 +38,8 @@ export interface Messages {
 	"auth.signIn.google.installButton.install": undefined;
 	"auth.signIn.google.installButton.installing": undefined;
 	"auth.signIn.google.installButton.verifying": undefined;
+	"auth.signIn.google.paste.browserSteps.copyToken": undefined;
+	"auth.signIn.google.paste.browserSteps.submit": { button: string };
 	"auth.signIn.google.paste.steps.copyToken": undefined;
 	"auth.signIn.google.paste.steps.submit": { button: string };
 	"auth.signIn.google.paste.token.label": undefined;
@@ -45,6 +47,7 @@ export interface Messages {
 	"auth.signIn.google.signingIn.description": undefined;
 	"auth.signIn.google.signingIn.title": undefined;
 	"auth.signIn.google.title": undefined;
+	"auth.signIn.google.window.description": undefined;
 	"auth.signIn.heading": undefined;
 	"auth.signIn.password.label": undefined;
 	"auth.signIn.signUp": undefined;
@@ -1355,6 +1358,8 @@ export interface Messages {
 	"updates.flow.errors.stopDownloadFailed": undefined;
 	"updates.flow.finishOtherInstall": undefined;
 	"updates.location.description": { folder: string };
+	"updates.location.failed": undefined;
+	"updates.location.move": undefined;
 	"updates.location.quit": undefined;
 	"updates.location.title": undefined;
 	"updates.push.errors.disableFailed": undefined;
@@ -1408,10 +1413,13 @@ export interface RichMessages {
 	"auth.signIn.google.continue.description": { companionLink: "tag" };
 	"auth.signIn.google.install.description": { companionLink: "tag" };
 	"auth.signIn.google.install.playDescription": { companionLink: "tag" };
+	"auth.signIn.google.paste.browserSteps.install": { extensionLink: "tag" };
+	"auth.signIn.google.paste.browserSteps.submit": { button: "placeholder" };
 	"auth.signIn.google.paste.steps.install": { companionLink: "tag" };
 	"auth.signIn.google.paste.steps.submit": { button: "placeholder" };
 	"auth.signIn.google.pasteManually": { pasteButton: "tag" };
 	"auth.signIn.google.useCompanion": { companionButton: "tag" };
+	"auth.signIn.google.useWindow": { windowButton: "tag" };
 	"auth.signUp.unimplemented": { issueLink: "placeholder" };
 	"browse.filters.tags.noMatches": { query: "placeholder" };
 	"browse.filters.withinDistance": { distance: "placeholder" };

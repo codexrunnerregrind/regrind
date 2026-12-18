@@ -92,7 +92,7 @@ push-client = { path = "crates/push-client" }
 [target.'cfg(target_os = "macos")'.dependencies]
 apple-native-keyring-store = { version = "1.0.1", features = ["keychain", "protected"], optional = true }
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSEvent", "NSHapticFeedback", "NSImage", "NSResponder", "NSRunningApplication", "NSWorkspace", "block2", "objc2-core-foundation"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSBundle", "NSCalendar", "NSData", "NSDateFormatter", "NSDictionary", "NSError", "NSFileManager", "NSFormatter", "NSLocale", "NSNotification", "NSObject", "NSOperation", "NSString", "NSUserDefaults"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "block2", "NSArray", "NSBundle", "NSCalendar", "NSData", "NSDateFormatter", "NSDictionary", "NSError", "NSFileManager", "NSFormatter", "NSLocale", "NSNotification", "NSObject", "NSOperation", "NSString", "NSURL", "NSUserDefaults"] }
 rfd = "0.16"
 
 [target.'cfg(any(target_os = "ios", target_os = "macos"))'.dependencies]

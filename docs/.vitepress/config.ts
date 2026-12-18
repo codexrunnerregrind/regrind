@@ -70,6 +70,10 @@ const guidesSidebar: DefaultTheme.SidebarItem[] = [
 				text: "How push.opengrind.org works",
 				link: "/guides/push-service",
 			},
+			{
+				text: "Run your own push server",
+				link: "/guides/self-hosted-push",
+			},
 		],
 	},
 	{
@@ -107,6 +111,10 @@ const guidesSidebar: DefaultTheme.SidebarItem[] = [
 						link: "/guides/features/command-center/quick-warp/",
 					},
 				],
+			},
+			{
+				text: "Account creation date",
+				link: "/guides/features/approximate-account-creation-date",
 			},
 			{
 				text: "Blocking and hiding",

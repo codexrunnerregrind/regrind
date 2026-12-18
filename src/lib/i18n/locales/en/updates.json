@@ -198,6 +198,8 @@
 	"location": {
 		"title": "Move ReGrind to Applications",
 		"description": "ReGrind updates itself in place, so it has to run from {{folder}}.",
-		"quit": "Quit"
+		"quit": "Quit",
+		"move": "Move to Applications",
+		"failed": "ReGrind couldn’t move itself. Drag it into the Applications folder in Finder."
 	}
 }

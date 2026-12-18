@@ -8,28 +8,33 @@ title: 'Sign in with Google'
 
 Starting with v0.1.0-beta.2 it's possible to authenticate if your account in Grindr was created with Google.
 
-## Windows, Linux, macOS, iOS
+## Windows, Linux, macOS
 
-Just download the app and select “Sign in with Google” on the sign-in screen.
+1. Click "Sign in with Google" on the sign-in screen
+2. Either click "Continue" and sign in on Google's page in the new window, or click "paste the OAuth token manually" under the form and follow the [browser extension steps](#manually-paste-google-oauth-token)
 
-On iPhone, Google's sign-in page opens in a sheet. To close it, tap “Cancel” or swipe it down.
+Google refuses sign-in from the app window on Windows, so use the pasted token there.
+
+## iOS
+
+Tap "Sign in with Google" on the sign-in screen. Google's sign-in page opens in a sheet. To close it, tap "Cancel" or swipe it down.
 
 ## Android
 
 Google blocks its sign-in page inside apps, so you sign in with Google in the Open Grind Google OAuth app and paste the token into ReGrind.
 
 1. Install the [Open Grind Google OAuth app](https://git.opengrind.org/open-grind/google-oauth-app/releases)
-2. Open it, tap “Sign in with Google” and sign in
-3. Tap “Copy token”
-4. In ReGrind, tap “Continue with Google”, paste the token and tap “Sign in”
+2. Open it, tap "Sign in with Google" and sign in
+3. Tap "Copy token"
+4. In ReGrind, tap "Continue with Google", paste the token and tap "Sign in"
 
 **If you have Firefox or Librewolf installed (Desktop/Android), Google Chrome or Chromium-based browsers (Desktop only, there are no extensions in Google Chrome for Android),** you have an option to avoid using the Google OAuth app altogether.
 
 1. Install the [**Grindr Google OAuth WebExtension**](https://git.opengrind.org/open-grind/grindr-google-oauth-webextension#install) in your browser
 2. In the extensions list in the browser toolbar, click on the **extension's icon**
-3. A new page should open with the “Sign in with Google” button — tap it, then follow the instructions to sign in
-4. You land on a page with your token masked. Tap “Copy token”
-5. In ReGrind, tap “Continue with Google”, paste the token and tap “Sign in”
+3. A new page should open with the "Sign in with Google" button — tap it, then follow the instructions to sign in
+4. You land on a page with your token masked. Tap "Copy token"
+5. In ReGrind, tap "Continue with Google", paste the token and tap "Sign in"
 
 ### Why a separate app? (technical in-depth explanation)
 
@@ -55,7 +60,7 @@ Yes, that's how web.grindr.com works. The entire authentication is web flow, mea
 
 However, there's another problem: Google OAuth Web Flow page checks aggressively for any signs of rendering the sign-in page in embedded windows (including system WebViews, which is what Tauri uses under the hood of Open Grind UI), and while changing User-Agent and removing Sec- headers is possible for both WebKit-based WebViews (WKWebView for macOS & iOS, WebKitGTK for Linux) and Chromium-based WebViews (WebView2 for Windows, Chromium for Android), **Android's Chromium WebView specifically adds a special X-Requested-With header that's impossible to remove.** This has been pushed by Google specifically for "fraud/abuse detection" (i.e. to detect Android WebView in their services, such as the OAuth page). In 2023 it was announced Google starts a trial to allow developers to opt-out of sending this header, **but in 2025 the decision was reversed and X-Requested-With is now sent on all Android system's Chromium WebView requests with no option to disable it,** which is exactly what triggers Google OAuth page "security checks" and rejects attempts to sign in.
 
-**All other platforms work just fine by rendering Google's OAuth page directly in platform's native WebView,** so it's only an issue on Android.
+**Other platforms usually work by rendering Google's OAuth page directly in the platform's native WebView,** but Google refuses some of these windows too, most often WebView2 on Windows, so the desktop app also accepts a pasted token.
 
 #### Can we bundle a different WebView for Android?
 
