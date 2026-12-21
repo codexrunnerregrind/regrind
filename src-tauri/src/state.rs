@@ -95,6 +95,16 @@ impl AppState {
 		Some(self.accounts.read().ok()?.get(&profile_id)?.client.clone())
 	}
 
+	#[cfg(target_os = "ios")]
+	pub fn clients(&self) -> Vec<grindr::GrindrClient> {
+		self.accounts
+			.read()
+			.map(|accounts| {
+				accounts.values().map(|a| a.client.clone()).collect()
+			})
+			.unwrap_or_default()
+	}
+
 	pub fn signed_in_ids(&self) -> Vec<ProfileId> {
 		self.accounts
 			.read()
@@ -332,9 +342,9 @@ pub fn set_app(app: &tauri::AppHandle) {
 	let _ = APP.set(app.clone());
 }
 
-/// The active account's client, for code that runs outside a command.
+/// Every signed-in account's client, for code that runs outside a command.
 #[cfg(target_os = "ios")]
-pub fn shared() -> Option<grindr::GrindrClient> {
+pub fn signed_in_clients() -> Option<Vec<grindr::GrindrClient>> {
 	use tauri::Manager;
-	APP.get()?.try_state::<AppState>()?.client().ok()
+	Some(APP.get()?.try_state::<AppState>()?.clients())
 }

@@ -336,6 +336,22 @@ pub async fn account_remove(
 	state: tauri::State<'_, AppState>,
 	profile_id: ProfileId,
 ) -> Result<Option<ProfileId>, AppError> {
+	let deadline = tokio::time::Instant::now() + super::auth::RELEASE_LIMIT;
+	let _released = super::push::helper::release_account(
+		&app,
+		Some(&profile_id.to_string()),
+		deadline,
+	)
+	.await;
+	forget_signed_in(app, state, profile_id).await
+}
+
+/// [`account_remove`] for an account whose push pairing is already released.
+pub(super) async fn forget_signed_in(
+	app: AppHandle,
+	state: tauri::State<'_, AppState>,
+	profile_id: ProfileId,
+) -> Result<Option<ProfileId>, AppError> {
 	if let Some(account) = state.take(profile_id) {
 		account.client.sign_out().await;
 	}

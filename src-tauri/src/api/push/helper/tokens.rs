@@ -45,6 +45,7 @@ pub(super) trait GrindrCalls: Clone + Send + Sync + 'static {
 	fn send(
 		&self,
 		request: TokenRequest,
+		profile_id: &str,
 	) -> impl Future<Output = Option<u16>> + Send;
 
 	fn left(&self, profile_id: &str) -> impl Future<Output = ()> + Send;
@@ -162,16 +163,15 @@ impl<C: GrindrCalls, P: Spawner> Answering<C, P> {
 		};
 		let status = match call {
 			TokenCall::Register => {
-				let status = calls.send(request).await;
+				let status = calls.send(request, &profile_id).await;
 				return registered(&calls, &token, &profile_id, status).await;
 			}
 			TokenCall::Unregister => {
 				let sending = calls.clone();
-				let answer =
-					detached(
-						&spawner,
-						async move { sending.send(request).await },
-					);
+				let sender = profile_id.clone();
+				let answer = detached(&spawner, async move {
+					sending.send(request, &sender).await
+				});
 				tokio::select! {
 					biased;
 					() = calls.left(&profile_id) => {
@@ -202,7 +202,7 @@ async fn registered<C: GrindrCalls>(
 		Account::SignedOut => RelayAnswer::AccountChanged,
 		Account::Changed => {
 			if let Some(withdrawal) = TokenCall::Unregister.request(token) {
-				calls.send(withdrawal).await;
+				calls.send(withdrawal, profile_id).await;
 			}
 			RelayAnswer::AccountChanged
 		}

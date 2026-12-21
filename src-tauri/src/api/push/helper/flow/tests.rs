@@ -2843,3 +2843,128 @@ async fn a_server_without_the_stable_label_pauses_deleting_the_grindr_token_and_
 		]
 	);
 }
+
+#[tokio::test]
+async fn switching_accounts_and_back_keeps_the_pairing() {
+	let _lane = alone_in_the_grindr_lane().await;
+	for flow in ["state", "launched", "foregrounded", "refreshed"] {
+		let device = FakeDevice::new();
+		paired_and_registered(&device);
+		device.switch_to(OTHER);
+		run_flow(&device, flow).await;
+		assert_eq!(state(&device).await, HelperState::Off, "{flow}");
+		assert!(device.relay().ledger.paired(), "{flow}");
+		device.switch_to(PROFILE);
+		run_flow(&device, flow).await;
+		assert_eq!(state(&device).await, HelperState::Paired, "{flow}");
+		assert!(device.notices().is_empty(), "{flow}");
+		assert!(device.0.grindr.0.sent().is_empty(), "{flow}");
+		assert!(device.0.script.unenrolled().is_empty(), "{flow}");
+	}
+}
+
+#[tokio::test]
+async fn an_idle_account_s_changed_token_is_registered_under_its_own_session() {
+	let _lane = alone_in_the_grindr_lane().await;
+	let device = FakeDevice::new();
+	paired_and_registered(&device);
+	device.switch_to(OTHER);
+	device
+		.0
+		.script
+		.answer_lookup(Ok(Registration::Ready(NEW_TOKEN.to_owned())));
+	foregrounded(&device).await;
+	let sent = device.0.grindr.0.sent_while_signed_in();
+	assert!(!sent.is_empty());
+	assert!(sent.iter().all(|(_, by)| by.as_deref() == Some(PROFILE)));
+	assert!(device.relay().ledger.registered().contains(NEW_TOKEN));
+}
+
+#[tokio::test]
+async fn turning_off_beside_another_account_s_pairing_leaves_it_alone() {
+	let _lane = alone_in_the_grindr_lane().await;
+	let device = FakeDevice::new();
+	paired_and_registered(&device);
+	device.switch_to(OTHER);
+	turn_off(&device).await.unwrap();
+	assert!(device.relay().ledger.paired());
+	assert!(device.0.grindr.0.sent().is_empty());
+	assert!(device.0.script.unenrolled().is_empty());
+}
+
+#[tokio::test]
+async fn a_pairing_for_the_other_account_takes_over_only_once_answered() {
+	let _lane = alone_in_the_grindr_lane().await;
+	let device = FakeDevice::new();
+	paired_and_registered(&device);
+	device.switch_to(OTHER);
+	turn_on(&device).await.unwrap();
+	let ledger = device.relay().ledger;
+	assert_eq!(ledger.profile_id().as_deref(), Some(PROFILE));
+	let answer = helper_answering(&device)
+		.paired(1, &helper_enrollment(), &test_relay_key(), Some(NEW_TOKEN))
+		.unwrap();
+	device.switch_to(PROFILE);
+	receive(&device, &answer).await;
+	assert_eq!(ledger.profile_id().as_deref(), Some(OTHER));
+	assert!(ledger.registered().contains(NEW_TOKEN));
+	assert!(ledger.orphaned_records().is_empty());
+	assert_eq!(
+		device
+			.0
+			.grindr
+			.0
+			.sent_while_signed_in()
+			.into_iter()
+			.map(|(request, by)| (request.method.to_string(), by.unwrap()))
+			.collect::<Vec<_>>(),
+		[
+			("DELETE".to_owned(), PROFILE.to_owned()),
+			("POST".to_owned(), OTHER.to_owned()),
+		]
+	);
+	assert_eq!(state(&device).await, HelperState::Off);
+	device.switch_to(OTHER);
+	assert_eq!(state(&device).await, HelperState::Paired);
+	assert!(device.notices().is_empty());
+}
+
+#[tokio::test]
+async fn a_stop_while_another_account_is_in_use_reaches_the_paired_one() {
+	let _lane = alone_in_the_grindr_lane().await;
+	let device = FakeDevice::new();
+	paired_and_registered(&device);
+	device.switch_to(OTHER);
+	device.0.script.answer_lookup(Err(PushError::Verification(
+		VerificationFailure::KeysMismatch,
+	)));
+	foregrounded(&device).await;
+	assert_eq!(device.notices(), [Notice::Stopped]);
+	assert_eq!(state(&device).await, HelperState::Off);
+	device.switch_to(PROFILE);
+	assert_eq!(state(&device).await, HelperState::Stopped);
+	assert_eq!(device.notices(), [Notice::Stopped]);
+}
+
+#[tokio::test]
+async fn releasing_without_a_name_spares_an_account_still_signed_in() {
+	let _lane = alone_in_the_grindr_lane().await;
+	let device = FakeDevice::new();
+	paired_and_registered(&device);
+	device.switch_to(OTHER);
+	device.sign_in(None);
+	released(&device, None).await;
+	assert!(device.relay().ledger.paired());
+}
+
+#[tokio::test]
+async fn signing_out_an_idle_account_releases_its_pairing() {
+	let _lane = alone_in_the_grindr_lane().await;
+	let device = FakeDevice::new();
+	paired_and_registered(&device);
+	device.0.script.answer_unenroll(Ok(()));
+	device.switch_to(OTHER);
+	released(&device, Some(PROFILE)).await;
+	assert!(!device.relay().ledger.paired());
+	assert_eq!(device.0.script.unenrolled(), [helper_record()]);
+}

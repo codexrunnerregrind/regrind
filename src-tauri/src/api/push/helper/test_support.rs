@@ -391,6 +391,7 @@ impl PushServer for FakeServer {
 pub(super) struct Grindr {
 	holds: Arc<Holds>,
 	signed_in: watch::Sender<Option<String>>,
+	idle: Mutex<Vec<String>>,
 	unknown: AtomicBool,
 	status: Mutex<u16>,
 	delay: Mutex<Duration>,
@@ -403,6 +404,7 @@ impl Default for Grindr {
 		Grindr {
 			holds: Arc::default(),
 			signed_in: watch::Sender::new(Some(PROFILE.to_owned())),
+			idle: Mutex::new(Vec::new()),
 			unknown: AtomicBool::new(false),
 			status: Mutex::new(200),
 			delay: Mutex::new(Duration::ZERO),
@@ -419,6 +421,18 @@ impl Grindr {
 
 	pub(super) fn signed_in(&self) -> Option<String> {
 		self.signed_in.borrow().clone()
+	}
+
+	pub(super) fn switch_to(&self, profile_id: &str) {
+		let mut idle = locked(&self.idle);
+		idle.retain(|signed_in| signed_in != profile_id);
+		idle.extend(self.signed_in().filter(|left| left != profile_id));
+		drop(idle);
+		self.sign_in(Some(profile_id));
+	}
+
+	fn is_idle(&self, profile_id: &str) -> bool {
+		locked(&self.idle).iter().any(|idle| idle == profile_id)
 	}
 
 	pub(super) fn lose_the_client(&self, lost: bool) {
@@ -459,6 +473,9 @@ impl GrindrCalls for FakeGrindr {
 		if self.0.unknown.load(Ordering::SeqCst) {
 			return Account::Unknown;
 		}
+		if self.0.is_idle(profile_id) {
+			return Account::Paired;
+		}
 		match self.0.signed_in() {
 			None => Account::SignedOut,
 			Some(signed_in) if signed_in == profile_id => Account::Paired,
@@ -469,11 +486,13 @@ impl GrindrCalls for FakeGrindr {
 	fn send(
 		&self,
 		request: TokenRequest,
+		profile_id: &str,
 	) -> impl Future<Output = Option<u16>> + Send {
 		let grindr = Arc::clone(&self.0);
+		let idle = grindr.is_idle(profile_id).then(|| profile_id.to_owned());
 		async move {
 			grindr.holds.note();
-			let signed_in = grindr.signed_in();
+			let signed_in = idle.or_else(|| grindr.signed_in());
 			locked(&grindr.sent).push((request, signed_in));
 			let delay = *locked(&grindr.delay);
 			tokio::time::sleep(delay).await;
@@ -485,10 +504,12 @@ impl GrindrCalls for FakeGrindr {
 	fn left(&self, profile_id: &str) -> impl Future<Output = ()> + Send {
 		let mut signed_in = self.0.signed_in.subscribe();
 		let profile_id = profile_id.to_owned();
+		let grindr = Arc::clone(&self.0);
 		async move {
 			let left = signed_in
 				.wait_for(|signed_in| {
 					signed_in.as_deref() != Some(profile_id.as_str())
+						&& !grindr.is_idle(&profile_id)
 				})
 				.await
 				.is_ok();
@@ -588,6 +609,10 @@ impl FakeDevice {
 
 	pub(super) fn sign_in(&self, profile_id: Option<&str>) {
 		self.0.grindr.0.sign_in(profile_id);
+	}
+
+	pub(super) fn switch_to(&self, profile_id: &str) {
+		self.0.grindr.0.switch_to(profile_id);
 	}
 
 	pub(super) fn relay(&self) -> &'static Relay<FakeDevice> {
@@ -727,6 +752,11 @@ impl Device for FakeDevice {
 
 	fn signed_in_profile(&self) -> Option<String> {
 		self.0.grindr.0.signed_in()
+	}
+
+	fn signed_in_profiles(&self) -> Vec<String> {
+		let idle = locked(&self.0.grindr.0.idle).clone();
+		self.signed_in_profile().into_iter().chain(idle).collect()
 	}
 
 	fn load(&self, profile_id: &str) -> Result<HelperLedger, LoadFailure> {

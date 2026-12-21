@@ -591,6 +591,10 @@ fn commit<S: Store>(
 	profile_id: &str,
 	now: i64,
 ) -> Result<(), Unwritten> {
+	if relay.profile_id().is_some_and(|owner| owner != profile_id) {
+		relay.forget(None)?;
+	}
+	let record = awaiting.enrollment.record();
 	relay.commit(&RelayCommitment {
 		instance: match server {
 			HelperServer::Official => OFFICIAL_INSTANCE.to_owned(),
@@ -604,7 +608,7 @@ fn commit<S: Store>(
 		credential: awaiting.enrollment.credential,
 		resync_ts: now,
 	})?;
-	Ok(())
+	relay.record_unenrolled(&record)
 }
 
 fn awaiting_of(value: &Value) -> Result<AwaitingToken, PairingError> {

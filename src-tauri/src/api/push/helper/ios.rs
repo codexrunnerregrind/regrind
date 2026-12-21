@@ -107,10 +107,32 @@ impl Vault for AppKeychain {
 #[derive(Clone, Copy)]
 struct SharedGrindr;
 
+fn profile_of(client: &grindr::GrindrClient) -> Option<String> {
+	let sessions = client.session_receiver();
+	let profile_id = sessions.borrow().as_ref()?.credentials.profile_id.clone();
+	profile_id
+}
+
+fn client_of(
+	clients: Vec<grindr::GrindrClient>,
+	profile_id: &str,
+) -> Option<grindr::GrindrClient> {
+	clients
+		.into_iter()
+		.find(|client| profile_of(client).as_deref() == Some(profile_id))
+}
+
+fn signed_in_client(profile_id: &str) -> Option<grindr::GrindrClient> {
+	client_of(state::signed_in_clients()?, profile_id)
+}
+
 impl GrindrCalls for SharedGrindr {
 	fn account(&self, profile_id: &str) -> Account {
-		let Some(client) = state::shared() else {
+		let Some(clients) = state::signed_in_clients() else {
 			return Account::Unknown;
+		};
+		let Some(client) = client_of(clients, profile_id) else {
+			return Account::SignedOut;
 		};
 		let sessions = client.session_receiver();
 		let signed_in = sessions.borrow().as_ref().map(|session| {
@@ -128,8 +150,8 @@ impl GrindrCalls for SharedGrindr {
 	}
 
 	async fn left(&self, profile_id: &str) {
-		let Some(client) = state::shared() else {
-			return pending().await;
+		let Some(client) = signed_in_client(profile_id) else {
+			return;
 		};
 		let left = client
 			.session_receiver()
@@ -145,8 +167,12 @@ impl GrindrCalls for SharedGrindr {
 		}
 	}
 
-	async fn send(&self, request: TokenRequest) -> Option<u16> {
-		let client = state::shared()?;
+	async fn send(
+		&self,
+		request: TokenRequest,
+		profile_id: &str,
+	) -> Option<u16> {
+		let client = signed_in_client(profile_id)?;
 		let mut planned = client.request(request.method, &request.path);
 		if let Some(body) = &request.body {
 			planned = planned.json(body);
@@ -222,10 +248,21 @@ impl Device for IosDevice {
 
 	fn signed_in_profile(&self) -> Option<String> {
 		let state = self.app.try_state::<AppState>()?;
-		let sessions = state.client().ok()?.session_receiver();
-		let profile_id =
-			sessions.borrow().as_ref()?.credentials.profile_id.clone();
-		profile_id
+		profile_of(&state.client().ok()?)
+	}
+
+	fn signed_in_profiles(&self) -> Vec<String> {
+		let active = self.signed_in_profile();
+		let others = self
+			.app
+			.try_state::<AppState>()
+			.map(|state| state.clients())
+			.unwrap_or_default()
+			.iter()
+			.filter_map(profile_of)
+			.filter(|profile_id| active.as_ref() != Some(profile_id))
+			.collect::<Vec<_>>();
+		active.into_iter().chain(others).collect()
 	}
 
 	fn load(&self, profile_id: &str) -> Result<HelperLedger, LoadFailure> {

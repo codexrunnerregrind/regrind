@@ -68,6 +68,9 @@ pub(super) trait Device: Clone + Send + Sync + 'static {
 
 	fn signed_in_profile(&self) -> Option<String>;
 
+	/// Every account signed in on this device, the one in use first.
+	fn signed_in_profiles(&self) -> Vec<String>;
+
 	fn load(&self, profile_id: &str) -> Result<HelperLedger, LoadFailure>;
 
 	fn store(&self, profile_id: &str, ledger: &HelperLedger) -> bool;
@@ -171,18 +174,17 @@ impl Shutdown for HelperShutdown {
 }
 
 fn aborted<D: Device>(device: &D) {
-	let Some(profile_id) = device.signed_in_profile() else {
-		return;
-	};
-	let Ok(mut ledger) = device.load(&profile_id) else {
-		return;
-	};
-	let Some(setup) = ledger.setup() else {
-		return;
-	};
-	device.mark_aborted_setup(Some(setup));
-	if ledger.abort_setup(setup) {
-		device.store(&profile_id, &ledger);
+	for profile_id in device.signed_in_profiles() {
+		let Ok(mut ledger) = device.load(&profile_id) else {
+			continue;
+		};
+		let Some(setup) = ledger.setup() else {
+			continue;
+		};
+		device.mark_aborted_setup(Some(setup));
+		if ledger.abort_setup(setup) {
+			device.store(&profile_id, &ledger);
+		}
 	}
 }
 

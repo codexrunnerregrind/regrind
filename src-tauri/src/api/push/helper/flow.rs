@@ -84,6 +84,10 @@ async fn turning_on<D: Device>(device: &D) -> Result<TokenWaits, AppError> {
 	let profile_id = device.signed_in_profile().ok_or(AppError::NotSignedIn)?;
 	let mut ledger = loaded(device, relay, &profile_id).ok_or_else(failed)?;
 	device.mark_aborted_setup(None);
+	if owned_by_another(device, relay, &profile_id) {
+		queue_awaiting(relay, ledger.awaiting_enrollment());
+		ledger = HelperLedger::new();
+	}
 	let effects = ledger
 		.turn_on(server, None, relay.kill_switch)
 		.map_err(|_| failed())?;
@@ -160,6 +164,11 @@ async fn turning_off<D: Device>(device: &D) -> Result<TokenWaits, AppError> {
 	let profile_id = device.signed_in_profile().ok_or(AppError::NotSignedIn)?;
 	let mut ledger = loaded(device, relay, &profile_id).ok_or_else(failed)?;
 	let awaiting = ledger.awaiting_enrollment();
+	if owned_by_another(device, relay, &profile_id) {
+		stored(device, &profile_id, &HelperLedger::new())?;
+		queue_awaiting(relay, awaiting);
+		return Ok(waits);
+	}
 	let effects = ledger.turn_off(relay.kill_switch).map_err(|_| failed())?;
 	stored(device, &profile_id, &ledger)?;
 	queue_awaiting(relay, awaiting);
@@ -179,27 +188,42 @@ pub(super) async fn receive<D: Device>(device: &D, url: &str) {
 }
 
 async fn receiving<D: Device>(device: &D, url: &str) -> Option<TokenWaits> {
-	let (Reach::Ready(relay), Some(profile_id)) =
-		(reach(device), device.signed_in_profile())
-	else {
+	let Reach::Ready(relay) = reach(device) else {
 		return None;
 	};
 	if !relay.kill_switch.settled() {
 		return None;
 	}
-	let mut ledger = noticed(device, relay, &profile_id)?;
-	if !signed_in_as(device, &profile_id) {
+	for profile_id in device.signed_in_profiles() {
+		let waits = receiving_as(device, relay, url, &profile_id).await;
+		if waits.is_some() {
+			return waits;
+		}
+	}
+	None
+}
+
+async fn receiving_as<D: Device>(
+	device: &D,
+	relay: &'static Relay<D>,
+	url: &str,
+	profile_id: &str,
+) -> Option<TokenWaits> {
+	let mut ledger = noticed(device, relay, profile_id)?;
+	if !signed_in_as(device, profile_id) {
 		return None;
 	}
+	let owner = relay.ledger.profile_id();
 	let effects = ledger
-		.receive(url, relay.kill_switch, &profile_id, device.now_seconds())
+		.receive(url, relay.kill_switch, profile_id, device.now_seconds())
 		.inspect_err(|error| {
 			tracing::info!("[push-helper] answer not taken: {error:?}");
 		})
 		.ok()?;
-	if !kept(device, &profile_id, &ledger) {
+	if !kept(device, profile_id, &ledger) {
 		return None;
 	}
+	taken_over(device, relay, owner);
 	let mut waits = Vec::new();
 	execute(device, relay, effects, &mut waits).await.ok();
 	Some(waits)
@@ -208,6 +232,13 @@ async fn receiving<D: Device>(device: &D, url: &str) -> Option<TokenWaits> {
 pub(super) fn tapped<D: Device>(device: &D, url: &str) -> Option<String> {
 	if !device.applicable() {
 		return None;
+	}
+	if let (Reach::Ready(relay), Some(profile_id)) =
+		(reach(device), device.signed_in_profile())
+	{
+		if owned_by_another(device, relay, &profile_id) {
+			return None;
+		}
 	}
 	linked_deeplink(Linked {
 		url,
@@ -316,7 +347,7 @@ async fn awaited(waits: TokenWaits) {
 async fn upkeep<D: Device>(device: &D, relay: &'static Relay<D>) -> TokenWaits {
 	let mut waits = Vec::new();
 	finish_stops(device, relay);
-	if let Some(profile_id) = device.signed_in_profile() {
+	for profile_id in device.signed_in_profiles() {
 		look_up(device, relay, &profile_id, &mut waits).await;
 	}
 	unenroll_queued(device, relay).await;
@@ -346,6 +377,11 @@ async fn look_up<D: Device>(
 	let Some(mut ledger) = loaded(device, relay, profile_id) else {
 		return;
 	};
+	if ledger.awaiting_enrollment().is_none()
+		&& owned_by_another(device, relay, profile_id)
+	{
+		return;
+	}
 	let (Some(record), Some(server)) = (
 		ledger
 			.lookup_due(relay.ledger, device.now_seconds())
@@ -362,6 +398,7 @@ async fn look_up<D: Device>(
 		return;
 	}
 	let before = ledger.clone();
+	let owner = relay.ledger.profile_id();
 	let Ok(effects) = ledger.after_lookup(
 		answer,
 		relay.kill_switch,
@@ -373,6 +410,7 @@ async fn look_up<D: Device>(
 	if !kept(device, profile_id, &ledger) {
 		return;
 	}
+	taken_over(device, relay, owner);
 	if let Err(why) = execute(device, relay, effects, waits).await {
 		ledger.renewal_not_opened(&before, why, device.now_seconds());
 		kept(device, profile_id, &ledger);
@@ -491,7 +529,11 @@ pub(super) async fn released<D: Device>(
 		Some(signed_in) => BTreeSet::from([named.unwrap_or(signed_in)]),
 		None => named
 			.into_iter()
-			.chain(relay.and_then(|relay| relay.ledger.profile_id()))
+			.chain(
+				relay.and_then(|relay| relay.ledger.profile_id()).filter(
+					|owner| !device.signed_in_profiles().contains(owner),
+				),
+			)
 			.collect(),
 	};
 	if profiles.is_empty() {
@@ -755,6 +797,15 @@ fn reconcile<D: Device>(
 		}
 		return;
 	}
+	if owned_by_another(device, relay, profile_id) {
+		let replaced = ledger.awaiting_enrollment().is_none()
+			&& !matches!(ledger.view(), HelperView::Off | HelperView::Pairing);
+		if replaced {
+			*ledger = HelperLedger::new();
+			kept(device, profile_id, ledger);
+		}
+		return;
+	}
 	if let Some(stop) = ledger.stopped() {
 		relay.kill_switch.fire_on(stop);
 		return;
@@ -764,6 +815,36 @@ fn reconcile<D: Device>(
 	if unowned {
 		relay.ledger.forget(None).ok();
 	}
+}
+
+/// Whether the pairing belongs to another account still signed in here. It
+/// outlives switching accounts, so it is not this account's to change.
+fn owned_by_another<D: Device>(
+	device: &D,
+	relay: &Relay<D>,
+	profile_id: &str,
+) -> bool {
+	relay.ledger.profile_id().is_some_and(|owner| {
+		owner != profile_id && device.signed_in_profiles().contains(&owner)
+	})
+}
+
+fn taken_over<D: Device>(
+	device: &D,
+	relay: &Relay<D>,
+	previous: Option<String>,
+) {
+	let now = relay.ledger.profile_id();
+	let Some(previous) = previous.filter(|_| now.is_some()) else {
+		return;
+	};
+	if now.as_ref() == Some(&previous) {
+		return;
+	}
+	if let Ok(ledger) = device.load(&previous) {
+		queue_awaiting(relay, ledger.awaiting_enrollment());
+	}
+	device.forget(&previous);
 }
 
 fn recorded_stop<S: Store>(ledger: &relay_protocol::Ledger<S>) -> Option<Stop> {
@@ -779,9 +860,25 @@ fn noticed<D: Device>(
 	let Some(stop) = recorded_stop(relay.ledger) else {
 		return Some(ledger);
 	};
-	let effects = ledger.stopped_by(stop, device.now_seconds());
+	let mut effects = ledger.stopped_by(stop, device.now_seconds());
 	if !kept(device, profile_id, &ledger) {
 		return Some(ledger);
+	}
+	for other in device.signed_in_profiles() {
+		if other == profile_id {
+			continue;
+		}
+		let Ok(mut stopped) = device.load(&other) else {
+			return Some(ledger);
+		};
+		let told = stopped.stopped_by(stop, device.now_seconds());
+		if told.is_empty() {
+			continue;
+		}
+		if !kept(device, &other, &stopped) {
+			return Some(ledger);
+		}
+		effects = told;
 	}
 	relay.ledger.take_stop().ok();
 	notified(device, effects);
@@ -800,7 +897,10 @@ fn notified<D: Device>(device: &D, effects: Vec<Effect>) {
 }
 
 fn signed_in_as<D: Device>(device: &D, profile_id: &str) -> bool {
-	device.signed_in_profile().as_deref() == Some(profile_id)
+	device
+		.signed_in_profiles()
+		.iter()
+		.any(|signed_in| signed_in == profile_id)
 		&& !device.home().is_releasing(profile_id)
 }
 
