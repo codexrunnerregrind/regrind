@@ -17,6 +17,7 @@ use super::AppleOauthBridge;
 const WINDOW_LABEL_PREFIX: &str = "apple-oauth";
 #[cfg(not(target_os = "ios"))]
 const WINDOW_INNER_SIZE: (f64, f64) = (600.0, 720.0);
+const HIDE_PASSKEYS: &str = "delete window.PublicKeyCredential;";
 
 pub async fn fetch_authorization_code(
 	app: &AppHandle,
@@ -44,6 +45,7 @@ async fn run_flow(
 		&label,
 		WebviewUrl::External(authorize_url(&state)?),
 	)
+	.initialization_script(HIDE_PASSKEYS)
 	.incognito(true)
 	.general_autofill_enabled(false)
 	.on_navigation(move |url| {

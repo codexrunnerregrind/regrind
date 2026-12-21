@@ -3,6 +3,7 @@
 import { createContext } from "svelte";
 import { toast } from "svelte-sonner";
 
+import { ProfileOutOfReachError } from "#lib/api/api-error.ts";
 import { showErrorToast } from "#lib/api/error-toast.ts";
 import { errorUrn } from "#lib/api/error-urn.ts";
 import { markConversationAsRead } from "#lib/api/messaging/conversations.ts";
@@ -503,6 +504,9 @@ export class ConversationState {
 				`Failed to send message${urn === null ? "" : ` (${urn})`}`,
 				error,
 			);
+			if (error instanceof ProfileOutOfReachError) {
+				showErrorToast({ error, id: "chat-out-of-reach" });
+			}
 			if (
 				typeof message !== "function" &&
 				message.type === "ExpiringImage" &&

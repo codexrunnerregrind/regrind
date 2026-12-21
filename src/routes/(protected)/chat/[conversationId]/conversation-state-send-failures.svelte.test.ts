@@ -1,13 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { getConversationMock, sendMessageMock, toastMock } = vi.hoisted(() => ({
-	getConversationMock: vi.fn(),
-	sendMessageMock: vi.fn(),
-	toastMock: { error: vi.fn() },
-}));
+const { getConversationMock, sendMessageMock, toastMock, showErrorToastMock } =
+	vi.hoisted(() => ({
+		getConversationMock: vi.fn(),
+		sendMessageMock: vi.fn(),
+		toastMock: { error: vi.fn() },
+		showErrorToastMock: vi.fn(),
+	}));
 
 vi.mock("svelte-sonner", () => ({ toast: toastMock }));
-vi.mock("#lib/api/error-toast.ts", () => ({ showErrorToast: vi.fn() }));
+vi.mock("#lib/api/error-toast.ts", () => ({
+	showErrorToast: showErrorToastMock,
+}));
 vi.mock("#lib/app-data/preferences.svelte.ts", () => ({
 	getPreferences: () => Promise.resolve({ revealMessageRead: true }),
 }));
@@ -30,7 +34,7 @@ vi.mock("#lib/ws.svelte.ts", async (importOriginal) => ({
 	ws: { on: () => Promise.resolve(vi.fn()) },
 }));
 
-import { ApiError } from "#lib/api/api-error.ts";
+import { ApiError, ProfileOutOfReachError } from "#lib/api/api-error.ts";
 import { Drafts } from "#lib/chat/drafts.svelte.ts";
 import { runningOn } from "#lib/test/platform.ts";
 import type {
@@ -158,6 +162,27 @@ describe("ConversationState send failures", () => {
 			"Failed to send message (urn:gr:err:unauthorized_action)",
 			rejection,
 		);
+	});
+
+	it("explains with a toast when a message can't reach a distant profile", async () => {
+		const outOfReach = new ProfileOutOfReachError(
+			rejectionWithBody({
+				status: 403,
+				body: { type: "urn:gr:err:unauthorized_action" },
+			}),
+		);
+		sendMessageMock.mockRejectedValue(outOfReach);
+
+		const state = create();
+		await flush();
+		state.send([outbound("Text", { text: "a" })]);
+		await flush();
+
+		expect(state.messages[0]?.status).toBe("error");
+		expect(showErrorToastMock).toHaveBeenCalledExactlyOnceWith({
+			error: outOfReach,
+			id: "chat-out-of-reach",
+		});
 	});
 
 	it("warns when the day's expiring photos are used up", async () => {
