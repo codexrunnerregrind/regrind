@@ -1,12 +1,14 @@
 <script lang="ts">
+	import Link from "#lib/components/ui/link/Link.svelte";
 	import {
 		type QuotedMessage,
 		type TextMessage,
 	} from "#lib/model/messaging/messages.ts";
 	import { fitToLines } from "#lib/util/fit-to-lines.ts";
-	import { highlightSegments } from "../../conversation-nav-bar/chat-search";
+	import type { TextSegment } from "../../conversation-nav-bar/chat-search";
 	import { getConversationState } from "../../conversation-state.svelte";
 	import { getMessageContext, getMessageMetaContext } from "./context";
+	import { messageParts } from "./message-links";
 	import MessageReplyQuote from "./MessageReplyQuote.svelte";
 
 	let {
@@ -20,11 +22,10 @@
 	} = $props();
 
 	const search = $derived(getConversationState()().search);
-	const segments = $derived(
-		search ? highlightSegments(message.text, search.query) : null,
-	);
+	const parts = $derived(messageParts(message.text, search?.query));
 	const isCurrentMatch = $derived(
-		segments !== null && search?.currentId === messageId,
+		search?.currentId === messageId &&
+			parts.some((part) => part.segments.some((s) => s.match)),
 	);
 
 	const { lastInStack, isOut } = $derived(getMessageContext()());
@@ -36,13 +37,24 @@
 		setRef(el ?? null);
 	});
 	$effect(() => {
-		// Read the text so an edited message is measured again.
-		void message.text;
-		void segments;
+		// Read so an edited message is measured again.
+		void parts;
 		if (el === null || textEl === null) return;
 		return fitToLines({ box: el, text: textEl });
 	});
 </script>
+
+{#snippet marked(segments: TextSegment[])}
+	{#each segments as segment, i (i)}{#if segment.match}<mark
+				class={[
+					"rounded-sm text-black",
+					{
+						"bg-yellow-400": isCurrentMatch,
+						"bg-yellow-200": !isCurrentMatch,
+					},
+				]}>{segment.text}</mark
+			>{:else}{segment.text}{/if}{/each}
+{/snippet}
 
 <div
 	class={[
@@ -77,15 +89,13 @@
 			translate="no"
 			bind:this={textEl}
 			data-slot="bubble-text"
-			>{#if segments}{#each segments as segment, i (i)}{#if segment.match}<mark
-							class={[
-								"rounded-sm text-black",
-								{
-									"bg-yellow-400": isCurrentMatch,
-									"bg-yellow-200": !isCurrentMatch,
-								},
-							]}>{segment.text}</mark
-						>{:else}{segment.text}{/if}{/each}{:else}{message.text}{/if}</span
+			>{#each parts as { href, segments }, i (i)}{#if href}<Link
+						{href}
+						class="underline underline-offset-2"
+						draggable="false"
+						onkeydown={(event) => event.stopPropagation()}
+						>{@render marked(segments)}</Link
+					>{:else}{@render marked(segments)}{/if}{/each}</span
 		>
 		{@render adornments?.()}
 	</div>

@@ -27,6 +27,7 @@
 	import GiphyMessage from "./GiphyMessage.svelte";
 	import ImageMessage from "./ImageMessage.svelte";
 	import LocationMessage from "./LocationMessage.svelte";
+	import { hasLinks } from "./message-links";
 	import MessageContextMenu from "./MessageContextMenu.svelte";
 	import MessageDateGroup from "./MessageDateGroup.svelte";
 	import MessageWrapper from "./MessageWrapper.svelte";
@@ -185,8 +186,8 @@
 
 	// Media messages open a lightbox on tap, which would cover the bubble before
 	// the second tap of a double-tap ever reaches it, so their tap action is held
-	// back until the double-tap window has passed. Text bubbles have no tap
-	// action, so they keep responding instantly.
+	// back until the double-tap window has passed. So is a text's when it has
+	// links.
 	const OPENS_ON_TAP = [
 		"Image",
 		"ExpiringImage",
@@ -201,7 +202,8 @@
 		() =>
 			!isOut &&
 			onReact !== undefined &&
-			OPENS_ON_TAP.includes(message.type),
+			(OPENS_ON_TAP.includes(message.type) ||
+				(message.type === "Text" && hasLinks(message.body.text))),
 	);
 
 	// The row is focusable, so a tap on it would pull focus off the composer and
