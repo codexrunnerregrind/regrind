@@ -246,6 +246,7 @@ it("sends album reactions without consuming an armed chat reply", async () => {
 			},
 			replyToMessageId: undefined,
 			ref: expect.any(String),
+			overHttp: false,
 		});
 	} finally {
 		state.destroy();

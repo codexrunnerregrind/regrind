@@ -105,6 +105,10 @@ describe("withRegionGrant", () => {
 			});
 
 		await expect(withRegionGrant(attempt)).resolves.toBe("sent");
+		expect(attempt.mock.calls).toEqual([
+			[{ held: false }],
+			[{ held: true }],
+		]);
 		await awaitEntitlementGrant();
 
 		expect(order).toEqual([
@@ -209,6 +213,72 @@ describe("withRegionGrant", () => {
 		await expect(runs).resolves.toEqual(["sent", "sent"]);
 
 		expect(callMethodMock).toHaveBeenCalledTimes(1);
+	});
+
+	it("retries actions refused together one at a time, in one hold", async () => {
+		let running = 0;
+		let mostAtOnce = 0;
+		const action = () =>
+			withRegionGrant(async ({ held }) => {
+				if (!held) throw gateError(LIMIT_BODY);
+				running += 1;
+				mostAtOnce = Math.max(mostAtOnce, running);
+				await new Promise((resolve) => setTimeout(resolve, 5));
+				running -= 1;
+				return "sent";
+			});
+
+		await expect(
+			Promise.all([action(), action(), action()]),
+		).resolves.toEqual(["sent", "sent", "sent"]);
+
+		expect(mostAtOnce).toBe(1);
+		expect(callMethodMock).toHaveBeenCalledTimes(1);
+	});
+
+	function refusedTogether() {
+		const slow = Promise.withResolvers<string>();
+		const second = vi
+			.fn()
+			.mockRejectedValueOnce(gateError(LIMIT_BODY))
+			.mockResolvedValue("sent");
+		const first = withRegionGrant(({ held }) =>
+			held ? slow.promise : Promise.reject(gateError(LIMIT_BODY)),
+		);
+		return { slow, first, second, queued: withRegionGrant(second) };
+	}
+
+	it("keeps granting after a queued retry misses its hold", async () => {
+		vi.useFakeTimers();
+		try {
+			const { slow, first, second, queued } = refusedTogether();
+			const outcome = expect(queued).rejects.toBeInstanceOf(ApiError);
+			await vi.advanceTimersByTimeAsync(16_000);
+			slow.resolve("sent");
+			await first;
+			await outcome;
+			expect(second).toHaveBeenCalledTimes(1);
+
+			const later = vi
+				.fn()
+				.mockRejectedValueOnce(gateError(LIMIT_BODY))
+				.mockResolvedValue("sent");
+			await expect(withRegionGrant(later)).resolves.toBe("sent");
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it("drops a queued retry when the account changes before its turn", async () => {
+		const { slow, first, second, queued } = refusedTogether();
+		const outcome = expect(queued).rejects.toBeInstanceOf(ApiError);
+		await vi.waitFor(() => expect(callMethodMock).toHaveBeenCalled());
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		clearAccountCaches();
+		slow.resolve("sent");
+		await first;
+		await outcome;
+		expect(second).toHaveBeenCalledTimes(1);
 	});
 
 	it("skips the move-back when there is no location yet", async () => {

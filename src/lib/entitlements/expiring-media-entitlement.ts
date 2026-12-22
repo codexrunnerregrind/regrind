@@ -8,6 +8,7 @@ import { errorUrn, tieredFeature } from "#lib/api/error-urn.ts";
 import { callMethod } from "#lib/api/methods.ts";
 import { getActiveGeohashSnapshot } from "#lib/app-data/preferences.svelte.ts";
 import { withDeadline } from "#lib/util/deadline.ts";
+import { createSerialQueue } from "#lib/util/serial-queue.ts";
 import { randomHondurasGeohash } from "./honduras";
 
 /**
@@ -30,6 +31,7 @@ type Hold = {
 	done: Promise<void>;
 	finish: () => void;
 	timer: ReturnType<typeof setTimeout>;
+	inTurn: ReturnType<typeof createSerialQueue>;
 };
 
 let current: Hold | null = null;
@@ -106,12 +108,13 @@ function open(after: Promise<void>): Hold {
 		done,
 		finish,
 		timer: setTimeout(() => void close(hold), HOLD_TIMEOUT_MS),
+		inTurn: createSerialQueue(),
 	};
 	return hold;
 }
 
 /** Joins the hold in flight, or opens one once the last has moved back. */
-function lease(): { entered: Promise<void>; release: () => void } {
+function lease(): { hold: Hold; release: () => void } {
 	if (current === null || current.over) {
 		current = open(current?.done ?? Promise.resolve());
 	}
@@ -119,7 +122,7 @@ function lease(): { entered: Promise<void>; release: () => void } {
 	hold.holders += 1;
 	let released = false;
 	return {
-		entered: hold.entered,
+		hold,
 		release: () => {
 			if (released) return;
 			released = true;
@@ -141,30 +144,38 @@ export async function awaitEntitlementGrant(): Promise<void> {
  * error handling is unchanged.
  */
 export async function withRegionGrant<T>(
-	attempt: () => Promise<T>,
+	attempt: (grant: { held: boolean }) => Promise<T>,
 ): Promise<T> {
 	try {
-		return await attempt();
+		return await attempt({ held: false });
 	} catch (error) {
 		if (!isRegionGatedError(error) || refusedRecently()) throw error;
 		const epoch = accountEpoch();
-		const { entered, release } = lease();
+		const { hold, release } = lease();
 		try {
 			try {
-				await entered;
+				await hold.entered;
 			} catch (handoverError) {
 				console.error("[entitlements] handover failed", handoverError);
 				throw error;
 			}
-			if (!isAccountEpochCurrent(epoch)) throw error;
-			try {
-				return await attempt();
-			} catch (retryError) {
-				if (isRegionGatedError(retryError)) {
-					refusedUnderHoldAt = Date.now();
+			return await hold.inTurn(async () => {
+				if (hold.over || !isAccountEpochCurrent(epoch)) throw error;
+				// Each retry gets the full timeout to itself.
+				clearTimeout(hold.timer);
+				hold.timer = setTimeout(
+					() => void close(hold),
+					HOLD_TIMEOUT_MS,
+				);
+				try {
+					return await attempt({ held: true });
+				} catch (retryError) {
+					if (isRegionGatedError(retryError)) {
+						refusedUnderHoldAt = Date.now();
+					}
+					throw retryError;
 				}
-				throw retryError;
-			}
+			});
 		} finally {
 			release();
 		}

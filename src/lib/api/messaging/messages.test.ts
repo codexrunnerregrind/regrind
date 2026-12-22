@@ -539,3 +539,36 @@ describe("message API wrappers", () => {
 		});
 	});
 });
+
+it("sends over HTTP on request even while the socket is connected", async () => {
+	wsMock.status = "connected";
+	fetchRestMock.mockResolvedValue(response({ data: apiMessage() }));
+
+	await sendMessage({
+		toUserId: 42,
+		message: { type: "Text", body: { text: "hello" } },
+		overHttp: true,
+	});
+
+	expect(sendCommandMock).not.toHaveBeenCalled();
+	expect(fetchRestMock).toHaveBeenCalledWith(
+		"/v4/chat/message/send",
+		expect.objectContaining({ method: "POST" }),
+	);
+});
+
+it.each([
+	{ type: "ExpiringImage", body: { mediaId: 7, expiring: true } },
+	{ type: "Video", body: { mediaId: 7, looping: false, maxViews: 1 } },
+] as const)(
+	"sends $type over HTTP even while the socket is connected",
+	async (message) => {
+		wsMock.status = "connected";
+		fetchRestMock.mockResolvedValue(response({ data: apiMessage() }));
+
+		await sendMessage({ toUserId: 42, message });
+
+		expect(sendCommandMock).not.toHaveBeenCalled();
+		expect(fetchRestMock).toHaveBeenCalledOnce();
+	},
+);

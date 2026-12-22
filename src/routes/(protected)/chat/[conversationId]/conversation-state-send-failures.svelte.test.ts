@@ -200,6 +200,26 @@ describe("ConversationState send failures", () => {
 		expect(state.messages.every((m) => m.status === "error")).toBe(true);
 	});
 
+	it("warns about the limit for a photo that uploads as it sends", async () => {
+		sendMessageMock.mockRejectedValue(entitlementLimit());
+		const { outbound: photo, optimistic } = expiringPhoto();
+
+		const state = create();
+		await flush();
+		state.send([
+			{
+				outbound: () => Promise.resolve(photo as OutboundMessage),
+				optimistic,
+			},
+		]);
+		await flush();
+
+		expect(toastMock.error).toHaveBeenCalledWith(
+			"Daily expiring photo limit reached, sending more now requires Grindr subscription",
+			{ id: "expiring-photo-limit" },
+		);
+	});
+
 	it("keeps the last delivered message as the preview when the newest failed one is deleted", async () => {
 		getConversationMock.mockResolvedValue({
 			messages: [delivered("server-1", 500)],

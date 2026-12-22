@@ -95,11 +95,14 @@ export async function sendMessage({
 	message: outbound,
 	replyToMessageId,
 	ref = crypto.randomUUID(),
+	overHttp = false,
 }: {
 	toUserId: number;
 	message: MessageDraft["outbound"];
 	replyToMessageId?: string;
 	ref?: string;
+	/** The open socket keeps the session it connected with; HTTP uses the latest. */
+	overHttp?: boolean;
 }) {
 	const message =
 		typeof outbound === "function" ? await outbound() : outbound;
@@ -110,9 +113,18 @@ export async function sendMessage({
 		ref,
 		...(replyToMessageId !== undefined ? { replyToMessageId } : {}),
 	};
+	// Sent over the socket, one of two expiring photos went missing. Limited-view
+	// videos are sent in batches the same way.
+	const prefersHttp =
+		overHttp ||
+		message.type === "ExpiringImage" ||
+		message.type === "Video";
 	// The HTTP endpoint 400s when `replyToMessageId` is set — it's only
 	// accepted by the websocket command variant of this same request.
-	if (replyToMessageId !== undefined || ws.status === "connected") {
+	if (
+		replyToMessageId !== undefined ||
+		(ws.status === "connected" && !prefersHttp)
+	) {
 		return await ws.sendCommand({
 			type: "chat.v1.message.send",
 			payload: body,

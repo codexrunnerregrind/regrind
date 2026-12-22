@@ -56,6 +56,11 @@ function asSent(message: ApiResponseMessage): OptimisticMessage {
 	return { ...message, status: "sent" };
 }
 
+function once<T>(task: () => Promise<T>): () => Promise<T> {
+	let running: Promise<T> | undefined;
+	return () => (running ??= task());
+}
+
 type MessageDelivery = {
 	tempId: string;
 	message: MessageDraft["outbound"];
@@ -482,12 +487,16 @@ export class ConversationState {
 			// A region-gated refusal grants and sends again, unseen.
 			const toUserId = this.profile!.profileId;
 			const ref = tempId.replace(/^pending-/, "");
-			const sent = await withRegionGrant(() =>
+			// Uploads once, even when the send is tried twice.
+			const outbound =
+				typeof message === "function" ? once(message) : message;
+			const sent = await withRegionGrant(({ held }) =>
 				sendBeforeSuspending({
 					toUserId,
-					message,
+					message: outbound,
 					replyToMessageId,
 					ref,
+					overHttp: held,
 				}),
 			);
 			if (this.#destroyed) return;
@@ -507,9 +516,9 @@ export class ConversationState {
 			if (error instanceof ProfileOutOfReachError) {
 				showErrorToast({ error, id: "chat-out-of-reach" });
 			}
+			const msg = this.messages.find((m) => m.messageId === tempId);
 			if (
-				typeof message !== "function" &&
-				message.type === "ExpiringImage" &&
+				msg?.type === "ExpiringImage" &&
 				urn === "urn:gr:err:entitlement_limit"
 			) {
 				toast.error(
@@ -517,7 +526,6 @@ export class ConversationState {
 					{ id: "expiring-photo-limit" },
 				);
 			}
-			const msg = this.messages.find((m) => m.messageId === tempId);
 			if (msg) {
 				msg.status = "error";
 				msg.sendError = error;
