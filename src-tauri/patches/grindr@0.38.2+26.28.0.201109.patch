@@ -51,10 +51,13 @@ index e20d9f5..de3f913 100644
  use wreq::header::{HeaderName, HeaderValue};
  
  use crate::device::DeviceInfo;
-@@ -10,6 +12,25 @@ use crate::error::GrindrError;
+@@ -10,6 +12,26 @@ use crate::error::GrindrError;
  /// version mirrors this string but means nothing to Cargo on its own.
- pub const APP_VERSION: &str = "26.28.0.201109";
- pub(crate) const BUILD_NUMBER: &str = "201109";
+-pub const APP_VERSION: &str = "26.28.0.201109";
+-pub(crate) const BUILD_NUMBER: &str = "201109";
++// From 26.26 on, Grindr locks distant profiles for free accounts
++pub const APP_VERSION: &str = "26.25.0.197500";
++pub(crate) const BUILD_NUMBER: &str = "197500";
 +
 +static APP_VERSION_OVERRIDE: RwLock<Option<String>> = RwLock::new(None);
 +
@@ -77,7 +80,7 @@ index e20d9f5..de3f913 100644
  const OKHTTP_USER_AGENT: &str = "okhttp/5.5.1";
  
  const MEDIA_ACCEPT: &str = "image/webp,image/*;q=0.8";
-@@ -22,8 +43,10 @@ pub fn build_user_agent(
+@@ -22,8 +44,10 @@ pub fn build_user_agent(
  	device: &DeviceInfo,
  	subscription_tier: &str,
  ) -> String {

@@ -9,6 +9,8 @@ use tauri::{AppHandle, Manager, Runtime};
 const VERSION_URL: &str =
 	"https://raw.githubusercontent.com/codexrunnerregrind/regrind/main/grindr-version.json";
 const CACHE_FILE: &str = "grindr-version";
+/// Taken once Grindr refuses the compiled version; brings back the distance lock.
+const FALLBACK_VERSION: &str = "26.28.0.201109";
 
 #[derive(serde::Deserialize)]
 struct Published {
@@ -77,27 +79,30 @@ async fn fetch() -> Result<String, String> {
 	Ok(published.version)
 }
 
-/// Fetches the published version; true when it replaced the one in effect.
-pub async fn refresh<R: Runtime>(app: &AppHandle<R>) -> bool {
-	let version = match fetch().await {
-		Ok(version) => version,
-		Err(e) => {
-			tracing::warn!("[grindr-version] fetch failed: {e}");
-			return false;
-		}
-	};
-	if !apply(&version) {
+fn adopt<R: Runtime>(app: &AppHandle<R>, version: &str) -> bool {
+	if !apply(version) {
 		return false;
 	}
 	if let Some(path) = cache_path(app) {
 		if let Some(dir) = path.parent() {
 			let _ = std::fs::create_dir_all(dir);
 		}
-		if let Err(e) = std::fs::write(&path, &version) {
+		if let Err(e) = std::fs::write(&path, version) {
 			tracing::warn!("[grindr-version] could not cache {version}: {e}");
 		}
 	}
 	true
+}
+
+/// Fetches the published version; true when it replaced the one in effect.
+async fn refresh<R: Runtime>(app: &AppHandle<R>) -> bool {
+	match fetch().await {
+		Ok(version) => adopt(app, &version),
+		Err(e) => {
+			tracing::warn!("[grindr-version] fetch failed: {e}");
+			false
+		}
+	}
 }
 
 pub fn init<R: Runtime>(app: &AppHandle<R>) {
@@ -110,9 +115,10 @@ pub fn init<R: Runtime>(app: &AppHandle<R>) {
 	});
 }
 
+/// Called when Grindr refuses the version in effect.
 #[tauri::command]
 pub async fn refresh_grindr_version<R: Runtime>(app: AppHandle<R>) -> bool {
-	refresh(&app).await
+	refresh(&app).await || adopt(&app, FALLBACK_VERSION)
 }
 
 #[cfg(test)]
@@ -124,6 +130,19 @@ mod tests {
 		assert_eq!(parse("26.24.0.195444"), Some(vec![26, 24, 0, 195444]));
 		assert_eq!(parse("26.24.0"), None);
 		assert_eq!(parse("26.x.0.1"), None);
+	}
+
+	#[test]
+	fn the_fallback_is_newer_than_the_compiled_version() {
+		assert!(newer_than_current(FALLBACK_VERSION));
+	}
+
+	#[test]
+	fn the_published_version_is_not_behind_the_compiled_one() {
+		let published: Published =
+			serde_json::from_str(include_str!("../../../grindr-version.json"))
+				.unwrap();
+		assert!(parse(&published.version) >= parse(grindr::APP_VERSION));
 	}
 
 	#[test]
