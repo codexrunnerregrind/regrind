@@ -13,7 +13,6 @@ mod sessioned;
 mod stream;
 mod target;
 mod upstream;
-mod windowed;
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -41,7 +40,6 @@ use sessioned::{answers_whole, serve_sessioned, Sessions};
 use stream::serve_streamed;
 use target::{decode_target, Target};
 use upstream::{detail_of, fetch};
-use windowed::Windowed;
 
 pub use buffered::read_photo;
 #[cfg(target_os = "linux")]
@@ -50,6 +48,10 @@ pub use element::{serve_element_opens, WEBKIT_EXTENSIONS};
 pub const SCHEME: &str = "ogmedia";
 
 const MAX_MEDIA_BYTES: usize = 16 * 1024 * 1024;
+const MAX_SHOWN_IMAGE_BYTES: usize = match HOST {
+	Host::AndroidWebView => MAX_MEDIA_BYTES,
+	Host::WkWebView | Host::WholeBodies => 64 * 1024 * 1024,
+};
 const OFFICIAL_APP_REQUESTS_PER_HOST: usize = 20;
 const STREAMING_PLATFORM: bool = match HOST {
 	Host::AndroidWebView => true,
@@ -105,14 +107,13 @@ pub async fn fetch_for_download<R: Runtime>(
 	app: &AppHandle<R>,
 	url: &str,
 ) -> Result<grindr::MediaResponse, String> {
-	fetch(app, url, grindr::MediaFetcher::ImageLoader, None)
+	fetch(app, url, grindr::MediaFetcher::ImageLoader, MAX_MEDIA_BYTES)
 		.await
 		.map_err(|error| detail_of(&error))
 }
 
 pub struct MediaProxy {
 	cache: Mutex<MediaCache>,
-	windowed: Mutex<Windowed>,
 	failures: Mutex<Failures>,
 	flights: Flights,
 	fetches: Arc<Semaphore>,
@@ -124,7 +125,6 @@ impl Default for MediaProxy {
 	fn default() -> Self {
 		Self {
 			cache: Mutex::default(),
-			windowed: Mutex::default(),
 			failures: Mutex::default(),
 			flights: Flights::default(),
 			fetches: Arc::new(Semaphore::new(OFFICIAL_APP_REQUESTS_PER_HOST)),
@@ -147,7 +147,6 @@ impl MediaProxy {
 		}
 		self.sessions.clear();
 		self.cache.lock().await.clear();
-		self.windowed.lock().await.clear();
 		self.failures.lock().await.clear();
 		self.flights.clear().await;
 	}
@@ -158,7 +157,6 @@ impl MediaProxy {
 	pub async fn forget_account(&self, profile_id: ProfileId) {
 		let scope = scope_of(Some(profile_id));
 		self.cache.lock().await.clear_scope(&scope);
-		self.windowed.lock().await.clear_scope(&scope);
 	}
 
 	async fn failure_of(
@@ -541,18 +539,12 @@ mod tests {
 				},
 			);
 		}
-		proxy
-			.windowed
-			.lock()
-			.await
-			.always(cache_key(Some(1), PHOTO));
 
 		proxy.forget_account(1).await;
 
 		let mut cache = proxy.cache.lock().await;
 		assert!(cache.get(&cache_key(Some(1), PHOTO)).is_none());
 		assert!(cache.get(&cache_key(Some(2), PHOTO)).is_some());
-		assert!(proxy.windowed.lock().await.is_empty());
 	}
 
 	#[tokio::test]
@@ -560,7 +552,6 @@ mod tests {
 		let app = app_without_a_client();
 		let proxy = app.state::<MediaProxy>();
 		cache(&app, PHOTO, b"webpbytes").await;
-		proxy.windowed.lock().await.always(PHOTO.to_owned());
 		proxy
 			.failures
 			.lock()
@@ -571,7 +562,6 @@ mod tests {
 		proxy.forget_everything().await;
 
 		assert!(proxy.cache.lock().await.get(PHOTO).is_none());
-		assert!(proxy.windowed.lock().await.is_empty());
 		assert!(proxy.failures.lock().await.is_empty());
 		assert!(proxy.flights.is_empty().await);
 	}

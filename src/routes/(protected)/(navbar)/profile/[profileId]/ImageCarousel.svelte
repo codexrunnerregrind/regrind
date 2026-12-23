@@ -1,6 +1,7 @@
 <script lang="ts">
 	import "photoswipe/style.css";
 	import { goto } from "$app/navigation";
+	import LockIcon from "phosphor-svelte/lib/LockIcon";
 	import type PhotoSwipeLightbox from "photoswipe/lightbox";
 
 	import { sendTap } from "#lib/api/interest/taps.ts";
@@ -15,6 +16,9 @@
 	} from "#lib/chat/media-viewer-chrome.ts";
 	import { matureContentCovered } from "#lib/components/mature-content/mature-content.ts";
 	import UserSilhouette from "#lib/components/profile/UserSilhouette.svelte";
+	import { buttonVariants } from "#lib/components/ui/button/index.ts";
+	import Link from "#lib/components/ui/link/Link.svelte";
+	import { DISTANT_PROFILES_GUIDE } from "#lib/grid/distant-profiles-guide.ts";
 	import { formatDate, formatInteger } from "#lib/i18n/format.ts";
 	import { t } from "#lib/i18n/index.ts";
 	import { TapType } from "#lib/model/interest/taps.ts";
@@ -26,6 +30,7 @@
 		applyPhotoSwipeThumbDimensions,
 		applyPhotoSwipeViewportSync,
 	} from "#lib/util/photoswipe/index.ts";
+	import { applyPhotoSwipePanKeys } from "#lib/util/photoswipe/pan-keys.ts";
 	import { devicePixelHeight } from "./device-pixel-height";
 	import ImageCarouselItem from "./ImageCarouselItem.svelte";
 
@@ -35,6 +40,7 @@
 		ourProfileId,
 		displayName = null,
 		self = false,
+		locked = false,
 	}: {
 		medias: {
 			mediaHash: string;
@@ -46,6 +52,7 @@
 		displayName?: string | null;
 		/** Our own profile: nobody to reply to or tap. */
 		self?: boolean;
+		locked?: boolean;
 	} = $props();
 
 	const conversationId = $derived(
@@ -138,6 +145,7 @@
 				});
 				applyPhotoSwipeErrorUi(lightbox);
 				applyPhotoSwipeLabels(lightbox);
+				applyPhotoSwipePanKeys(lightbox);
 				applyPhotoSwipeThumbDimensions(lightbox);
 				applyPhotoSwipeViewportSync(lightbox);
 				applyPhotoSwipeBackGesture(lightbox);
@@ -267,6 +275,24 @@
 				style:top="{indicatorY}px"
 				style:height="{indicatorHeight}px"
 			></span>
+		</div>
+	{:else if locked}
+		<div
+			data-slot="image-carousel-locked"
+			class="absolute flex size-full flex-col items-center justify-center gap-3 bg-neutral-700 p-8 text-center font-medium text-balance text-neutral-100"
+		>
+			<LockIcon
+				weight="fill"
+				class="aspect-square h-auto w-1/6"
+				aria-hidden="true"
+			/>
+			<p>{t("profile.imageCarousel.locked")}</p>
+			<Link
+				href={DISTANT_PROFILES_GUIDE}
+				class={buttonVariants({ variant: "secondary" })}
+			>
+				{t("common.actions.learnMore")}
+			</Link>
 		</div>
 	{:else}
 		<div class="absolute size-full bg-media-placeholder">

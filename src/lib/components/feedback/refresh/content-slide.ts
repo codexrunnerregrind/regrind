@@ -1,5 +1,6 @@
 import { Tween } from "svelte/motion";
 
+import { endAnimation } from "#lib/util/end-animation.ts";
 import { reducedMotion } from "#lib/util/reduced-motion.ts";
 import type { PullPosition } from "./scroll-chain";
 
@@ -52,9 +53,7 @@ export function contentSlide({
 	}
 
 	function stop(): void {
-		if (!running) return;
-		running.onfinish = null;
-		running.cancel();
+		if (running) endAnimation(running);
 		running = undefined;
 	}
 

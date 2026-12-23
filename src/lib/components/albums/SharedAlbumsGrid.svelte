@@ -171,10 +171,13 @@
 </div>
 
 <AlertDialog.Root
-	open={pendingRemove !== null}
-	onOpenChange={(open) => {
-		if (!open && !removing) pendingRemove = null;
-	}}
+	bind:open={
+		() => pendingRemove !== null,
+		(open) => {
+			if (!open) pendingRemove = null;
+		}
+	}
+	dismissible={!removing}
 >
 	<AlertDialog.Content>
 		<AlertDialog.Header>

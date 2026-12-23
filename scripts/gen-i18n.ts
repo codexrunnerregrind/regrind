@@ -5,7 +5,6 @@ import { SOURCE_LOCALE } from "../src/lib/i18n/syntax";
 import {
 	ANDROID_MANIFEST,
 	ANDROID_RES,
-	androidDrift,
 	checkAndroidManifest,
 	declaredStrings,
 	ENGLISH_STRINGS,
@@ -16,7 +15,6 @@ import {
 	checkDesktopManifest,
 	DESKTOP_MANIFEST,
 	DESKTOP_STRINGS,
-	desktopDrift,
 	MATCHER_CASES,
 	matchingData,
 	renderDesktopTexts,
@@ -28,7 +26,6 @@ import {
 	IOS_INFO_PLIST,
 	IOS_LOCALIZATIONS,
 	IOS_MANIFEST,
-	iosDrift,
 	plistStringsFileOf,
 	renderPlistStrings,
 	withPlistStrings,
@@ -47,6 +44,7 @@ import {
 	withBundleLocalizations,
 	withLocaleFilters,
 } from "./i18n/native-languages";
+import { catalogDrift, filesDrift } from "./i18n/native-drift";
 import {
 	ALLOWED_PLURAL_PLACEHOLDERS,
 	checkPluralPlaceholders,
@@ -268,8 +266,9 @@ for (const output of outputs) {
 	if ((await readText(output.file)) !== output.text) changed.push(output);
 }
 
-const drift = androidDrift({
-	english: englishStrings,
+const androidFiles = filesDrift({
+	reader: "Android",
+	english: [englishStrings],
 	translated: translatedStrings,
 	existing: new Map(
 		(await readFiles("values*/strings.xml")).map(({ file, text }) => [
@@ -280,9 +279,9 @@ const drift = androidDrift({
 	release,
 });
 
-const existingDesktop = await readText(DESKTOP_STRINGS);
-
-const iosFiles = iosDrift({
+const iosFiles = filesDrift({
+	reader: "iOS",
+	english: [],
 	translated: iosStrings,
 	existing: new Map(
 		await Promise.all(
@@ -294,21 +293,26 @@ const iosFiles = iosDrift({
 	release,
 });
 
-const desktopStrings = desktopDrift({
+const readCommitted = async (file: string) =>
+	(await readText(file)) || undefined;
+
+const desktopStrings = catalogDrift({
+	file: DESKTOP_STRINGS,
+	reader: "the desktop app",
 	rendered: {
 		matching: matchingData([SOURCE_LOCALE, ...shipped.languages]),
 		catalogs: Object.fromEntries(
 			desktopTexts.map(({ locale, texts }) => [locale, texts]),
 		),
 	},
-	existing: existingDesktop === "" ? undefined : existingDesktop,
+	existing: await readCommitted(DESKTOP_STRINGS),
 	release,
 });
 
 if (
 	changed.length === 0 &&
-	drift.writes.length === 0 &&
-	drift.deletes.length === 0 &&
+	androidFiles.writes.length === 0 &&
+	androidFiles.deletes.length === 0 &&
 	iosFiles.writes.length === 0 &&
 	iosFiles.deletes.length === 0 &&
 	desktopStrings.write === undefined
@@ -316,7 +320,7 @@ if (
 	console.log(`i18n files up to date (${messages.length} messages)`);
 } else if (check) {
 	for (const warning of [
-		...drift.warnings,
+		...androidFiles.warnings,
 		...iosFiles.warnings,
 		...desktopStrings.warnings,
 	]) {
@@ -324,7 +328,7 @@ if (
 	}
 	const stale = [
 		...changed.map(({ file }) => `${file} is out of date.`),
-		...drift.errors,
+		...androidFiles.errors,
 		...iosFiles.errors,
 		...desktopStrings.errors,
 	];
@@ -334,20 +338,19 @@ if (
 		process.exit(1);
 	}
 } else {
-	const desktopWrites =
-		desktopStrings.write === undefined
-			? []
-			: [{ file: DESKTOP_STRINGS, text: desktopStrings.write }];
+	const catalogWrites = [
+		{ file: DESKTOP_STRINGS, text: desktopStrings.write },
+	].flatMap(({ file, text }) => (text === undefined ? [] : [{ file, text }]));
 	for (const { file, text } of [
 		...changed,
-		...drift.writes,
+		...androidFiles.writes,
 		...iosFiles.writes,
-		...desktopWrites,
+		...catalogWrites,
 	]) {
 		await Bun.write(path.join(ROOT, file), text);
 		console.log(`wrote ${file}`);
 	}
-	for (const file of [...drift.deletes, ...iosFiles.deletes]) {
+	for (const file of [...androidFiles.deletes, ...iosFiles.deletes]) {
 		const folder = path.dirname(path.join(ROOT, file));
 		rmSync(path.join(ROOT, file));
 		if (readdirSync(folder).length === 0) rmdirSync(folder);

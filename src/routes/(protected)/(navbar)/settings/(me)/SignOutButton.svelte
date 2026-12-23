@@ -5,19 +5,9 @@
 	import SettingsRow from "#lib/components/settings/SettingsRow.svelte";
 	import * as AlertDialog from "#lib/components/ui/alert-dialog/index.ts";
 	import { Spinner } from "#lib/components/ui/spinner/index.ts";
-	import { dismissOnBackGesture } from "#lib/platform/back-gesture-event.svelte.ts";
 
 	let alertOpen = $state(false);
 	let signingOut = $state(false);
-
-	const escapeKeydownBehavior = $derived(signingOut ? "ignore" : "close");
-
-	dismissOnBackGesture({
-		active: () => alertOpen,
-		dismiss: () => {
-			if (!signingOut) alertOpen = false;
-		},
-	});
 
 	async function confirmSignOut() {
 		signingOut = true;
@@ -40,8 +30,8 @@
 		<SignOutIcon weight="fill" />
 	{/snippet}
 </SettingsRow>
-<AlertDialog.Root bind:open={alertOpen}>
-	<AlertDialog.Content {escapeKeydownBehavior}>
+<AlertDialog.Root bind:open={alertOpen} dismissible={!signingOut}>
+	<AlertDialog.Content>
 		<AlertDialog.Header>
 			<AlertDialog.Title>Sign out?</AlertDialog.Title>
 			<AlertDialog.Description>

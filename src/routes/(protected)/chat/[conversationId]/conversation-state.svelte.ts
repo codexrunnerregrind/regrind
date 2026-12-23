@@ -2,6 +2,7 @@
 
 import { createContext } from "svelte";
 import { toast } from "svelte-sonner";
+import { SvelteSet } from "svelte/reactivity";
 
 import { ProfileOutOfReachError } from "#lib/api/api-error.ts";
 import { showErrorToast } from "#lib/api/error-toast.ts";
@@ -126,9 +127,7 @@ export class ConversationState {
 		this.#releaseActive = conversations.setActive(conversationId);
 		void this.#initialLoad();
 
-		this.#unsubscribeReconcile = reconciler.subscribe(() =>
-			this.#reconcileMessages(),
-		);
+		this.#unsubscribeReconcile = reconciler.subscribe(() => this.refresh());
 
 		this.#wsPromises.push(
 			...subscribeConversationRealtime({
@@ -150,12 +149,13 @@ export class ConversationState {
 			conversationId,
 			messages: () => this.messages,
 			commit: (messages) => this.#commitMessages(messages),
-			reconcile: () => this.#reconcileMessages(),
+			reconcile: () => this.refresh(),
 			paused: () => this.error !== null,
 		});
 	}
 
 	#wsPromises: Promise<() => void>[] = [];
+	#removedIds = new SvelteSet<string>();
 
 	#destroyed = false;
 	#refreshRequestedSinceFetchStart = false;
@@ -270,13 +270,17 @@ export class ConversationState {
 			this.profile = result.profile;
 			this.error = null;
 
-			const { messages, fresh, changed } = mergeServerMessages({
-				local: this.messages,
-				server: result.messages,
-				localIdsAtFetchStart,
-			});
+			const { messages, fresh, changed, restartsPaging } =
+				mergeServerMessages({
+					local: this.messages,
+					server: result.messages.filter(
+						(m) => !this.#removedIds.has(m.messageId),
+					),
+					localIdsAtFetchStart,
+				});
 
 			this.#advanceLastRead(result.lastReadTimestamp);
+			if (restartsPaging) this.pageKey = result.pageKey;
 
 			if (!changed) {
 				this.#syncCache();
@@ -344,7 +348,7 @@ export class ConversationState {
 			this.lastReadTimestamp = cached.lastReadTimestamp;
 			this.loading = false;
 			void this.#conversations.markRead(this.conversationId);
-			void this.#reconcileMessages();
+			void this.refresh();
 			return;
 		}
 		this.loading = true;
@@ -376,14 +380,19 @@ export class ConversationState {
 	}: {
 		commit?: (apply: () => void) => void | Promise<void>;
 	} = {}): Promise<void> {
-		if (this.loadingMore || this.pageKey === null) return;
+		const { pageKey } = this;
+		if (this.loadingMore || pageKey === null) return;
 		this.loadingMore = true;
 		try {
 			const result = await getConversation({
 				conversationId: this.conversationId,
-				pageKey: this.pageKey,
+				pageKey,
 			});
 			if (this.#destroyed) return;
+			if (this.pageKey !== pageKey) {
+				this.loadingMore = false;
+				return await this.loadMore({ commit });
+			}
 			await commit(() => {
 				if (this.#destroyed) return;
 				this.messages = removeDuplicateMessages([
@@ -587,37 +596,32 @@ export class ConversationState {
 		});
 	}
 
-	remove(messageId: string) {
-		const previewed =
-			previewedMessage(this.messages)?.messageId === messageId;
-
-		let revert = () => {};
+	remove(messageId: string): { revert: () => void } {
 		const index = this.messages.findIndex((m) => m.messageId === messageId);
 		const removed = this.messages[index];
-		if (removed) {
-			this.messages.splice(index, 1);
-			if (previewed) this.#updatePreview();
-			this.#syncCache();
-			const revertDeleteMessage = () => {
-				this.messages.splice(index, 0, removed);
-				if (previewed) this.#updatePreview(removed);
+		if (!removed) return { revert: () => {} };
+
+		const previewed =
+			previewedMessage(this.messages)?.messageId === messageId;
+		this.#removedIds.add(messageId);
+		this.messages.splice(index, 1);
+		if (previewed) this.#updatePreview();
+		this.#syncCache();
+		const conversation =
+			this.messages.length === 0
+				? this.#conversations.remove(this.conversationId)
+				: null;
+
+		return {
+			revert: () => {
+				conversation?.revert();
+				this.#removedIds.delete(messageId);
+				this.messages.push(removed);
+				this.#resortNewestFirst();
+				if (previewed) this.#updatePreview();
 				this.#syncCache();
-			};
-
-			const isOnly = this.messages.length === 0;
-			let revertDeleteConversation = () => {};
-			if (isOnly) {
-				({ revert: revertDeleteConversation } =
-					this.#conversations.remove(this.conversationId));
-			}
-
-			revert = () => {
-				revertDeleteConversation();
-				revertDeleteMessage();
-			};
-		}
-
-		return { revert };
+			},
+		};
 	}
 
 	reportRead({
@@ -670,8 +674,8 @@ export class ConversationState {
 			});
 			return;
 		}
-		const optimistic = { reactionType, profileId: this.ourProfileId };
-		msg.reactions.push(optimistic);
+		msg.reactions.push({ reactionType, profileId: this.ourProfileId });
+		const optimistic = msg.reactions.at(-1);
 		this.#syncCache();
 		try {
 			await reactToMessage({
@@ -680,8 +684,7 @@ export class ConversationState {
 				reactionType,
 			});
 		} catch (err) {
-			const idx = msg.reactions.findIndex((r) => r === optimistic);
-			if (idx !== -1) msg.reactions.splice(idx, 1);
+			msg.reactions = msg.reactions.filter((r) => r !== optimistic);
 			if (!this.#destroyed) this.#syncCache();
 			throw err;
 		}

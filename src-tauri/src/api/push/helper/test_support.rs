@@ -22,10 +22,9 @@ use super::relay::{
 	Device, HelperKillSwitch, HelperShutdown, Home, LoadFailure, Notice, Relay,
 };
 use super::rules::{opening, Attempt};
-use super::tokens::{
-	Account, GrindrCalls, GrindrRegistry, Spawner, TokenRequest,
-};
+use super::tokens::{Account, GrindrCalls, GrindrRegistry, Spawner};
 use super::HelperState;
+use crate::api::push::token_calls::TokenRequest;
 
 pub(super) const NOW: i64 = 1_795_500_000;
 pub(super) const PROFILE: &str = "1234";
@@ -177,7 +176,7 @@ impl Shelf {
 		if self.damaged.swap(false, Ordering::SeqCst) {
 			let mut values = locked(&self.values);
 			values.clear();
-			apply(&mut values, damaged_ledger_edits::<ShelfStore>(None, None));
+			apply(&mut values, damaged_ledger_edits());
 		}
 		Ok(())
 	}

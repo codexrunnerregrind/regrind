@@ -50,7 +50,6 @@
 	import * as Avatar from "#lib/components/ui/avatar/index.ts";
 	import { Spinner } from "#lib/components/ui/spinner/index.ts";
 	import { formatInteger } from "#lib/i18n/format.ts";
-	import { dismissOnBackGesture } from "#lib/platform/back-gesture-event.svelte.ts";
 	import { localFileOf } from "#lib/platform/media-file.ts";
 	import { readMediaBytes } from "#lib/platform/media-picker.ts";
 	import { captureToSend, pickToSend } from "./send-now";
@@ -211,18 +210,15 @@
 			index = 0;
 		}
 	});
-
-	dismissOnBackGesture({
-		active: () => items.length > 0,
-		dismiss: () => (editing === null ? offer.cancel() : stopEditing()),
-	});
 </script>
 
 <AlertDialog.Root
 	bind:open={
 		() => items.length > 0,
 		(open) => {
-			if (!open) offer.cancel();
+			if (open) return;
+			if (editing === null) offer.cancel();
+			else stopEditing();
 		}
 	}
 >

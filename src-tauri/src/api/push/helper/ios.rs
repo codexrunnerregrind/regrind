@@ -30,14 +30,13 @@ use super::relay::{
 	Releasing,
 };
 use super::rules::{is_helper_answer, is_self_signed, opening, Attempt};
-use super::tokens::{
-	Account, GrindrCalls, GrindrRegistry, Spawner, TokenRequest,
-};
+use super::tokens::{Account, GrindrCalls, GrindrRegistry, Spawner};
 use super::{
 	HelperState, HelperStatePayload, DAMAGED_EVENT, MISSING_EVENT,
 	OUTDATED_EVENT, STATE_EVENT, STOPPED_EVENT,
 };
 use crate::api::push::taps;
+use crate::api::push::token_calls::TokenRequest;
 use crate::background_task::{background_hold, BackgroundHold};
 use crate::error::AppError;
 use crate::push_server::PUSH_SERVER;

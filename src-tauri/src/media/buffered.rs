@@ -12,11 +12,11 @@ use super::range::deliver_ranged;
 use super::response::{deliverable_status, refused, Freshness};
 use super::stream::serve_streamed_until;
 use super::target::host_of;
-use super::upstream::{
-	deliver_upstream, detail_of, fetch, refusal, serve_windowed, Fallback,
-	FetchError,
+use super::upstream::{deliver_upstream, fetch, refusal, FetchError};
+use super::{
+	MediaProxy, ANDROID_ANSWER_DEADLINE, MAX_MEDIA_BYTES,
+	MAX_SHOWN_IMAGE_BYTES, STREAMING_PLATFORM,
 };
-use super::{MediaProxy, ANDROID_ANSWER_DEADLINE, STREAMING_PLATFORM};
 use crate::state::AppState;
 
 pub async fn serve_buffered<R: Runtime>(
@@ -49,9 +49,6 @@ async fn serve_buffered_within<R: Runtime>(
 	if let Some(hit) = proxy.cached(&key).await {
 		return deliver_ranged(&hit, range, is_head, freshness);
 	}
-	if proxy.windowed.lock().await.contains(&key) {
-		return serve_windowed(app, url, fetcher, range, is_head).await;
-	}
 
 	let Some(flight) = within(until, proxy.flights.acquire(&key)).await else {
 		return late(&proxy, &key, url).await;
@@ -59,42 +56,19 @@ async fn serve_buffered_within<R: Runtime>(
 	if let Some(hit) = proxy.cached(&key).await {
 		return deliver_ranged(&hit, range, is_head, freshness);
 	}
-	if proxy.windowed.lock().await.contains(&key) {
-		drop(flight);
-		return serve_windowed(app, url, fetcher, range, is_head).await;
-	}
 
-	let fetched = match within(until, fetch(app, url, fetcher, None)).await {
+	let fetching = fetch(app, url, fetcher, MAX_SHOWN_IMAGE_BYTES);
+	let fetched = match within(until, fetching).await {
 		None => return late(&proxy, &key, url).await,
 		Some(Ok(fetched)) => fetched,
+		Some(Err(FetchError::Oversized)) if STREAMING_PLATFORM && !is_head => {
+			drop(flight);
+			return streamed_instead(app, url, fetcher, range, until).await;
+		}
 		Some(Err(error)) => {
-			return match Fallback::pick(STREAMING_PLATFORM, &error, fetcher) {
-				Fallback::Stream if !is_head => {
-					drop(flight);
-					streamed_instead(app, url, fetcher, range, until).await
-				}
-				Fallback::Window => {
-					tracing::warn!(
-						"[media] {} falls back to windowed: {}",
-						host_of(url),
-						detail_of(&error)
-					);
-					let mut windowed = proxy.windowed.lock().await;
-					if matches!(error, FetchError::Oversized) {
-						windowed.always(key);
-					} else {
-						windowed.for_now(key);
-					}
-					drop(windowed);
-					drop(flight);
-					serve_windowed(app, url, fetcher, range, is_head).await
-				}
-				Fallback::Stream | Fallback::Refuse => {
-					let failure = MediaFailure::of_error(&error, url);
-					proxy.failures.lock().await.record(&key, failure);
-					refusal(error, url)
-				}
-			};
+			let failure = MediaFailure::of_error(&error, url);
+			proxy.failures.lock().await.record(&key, failure);
+			return refusal(error, url);
 		}
 	};
 
@@ -187,7 +161,7 @@ pub async fn read_photo<R: Runtime>(
 	if let Some(hit) = proxy.cached(&key).await {
 		return Some(hit.body);
 	}
-	let fetched = fetch(app, url, MediaFetcher::ImageLoader, None)
+	let fetched = fetch(app, url, MediaFetcher::ImageLoader, MAX_MEDIA_BYTES)
 		.await
 		.ok()?;
 	remember(&proxy, &key, url, fetched)
@@ -210,7 +184,10 @@ mod tests {
 	use super::super::cache::cache_key;
 	use super::super::failures::FailureKind;
 	use super::super::tests::{app_without_a_client, cache};
-	use super::super::{MediaProxy, OFFICIAL_APP_REQUESTS_PER_HOST};
+	use super::super::{
+		MediaProxy, MAX_MEDIA_BYTES, MAX_SHOWN_IMAGE_BYTES,
+		OFFICIAL_APP_REQUESTS_PER_HOST, STREAMING_PLATFORM,
+	};
 	use super::{read_photo, serve_buffered_within, streamed_instead};
 
 	const PHOTO: &str = "https://cdns.grindr.com/images/thumb/320x320/ff";
@@ -363,5 +340,13 @@ mod tests {
 
 		assert_eq!(read_photo(app.handle(), plain).await, None);
 		assert_eq!(read_photo(app.handle(), "file:///etc/passwd").await, None);
+	}
+
+	#[test]
+	fn an_image_over_the_cache_limit_is_streamed_or_fetched_whole() {
+		assert_eq!(
+			MAX_SHOWN_IMAGE_BYTES > MAX_MEDIA_BYTES,
+			!STREAMING_PLATFORM
+		);
 	}
 }

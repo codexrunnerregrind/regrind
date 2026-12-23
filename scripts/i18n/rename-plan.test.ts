@@ -64,7 +64,7 @@ afterEach(() => {
 });
 
 describe("planRename", () => {
-	it("moves the key in every catalog and rewrites its uses in src, e2e, the screenshot scenes and the Android and desktop maps", () => {
+	it("moves the key in every catalog and rewrites its uses in src, e2e, the screenshot scenes and the maps of native texts", () => {
 		const plan = planRename({
 			root: repo(),
 			from: "common.actions.close",

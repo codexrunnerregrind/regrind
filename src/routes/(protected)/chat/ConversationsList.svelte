@@ -174,12 +174,6 @@
 		dismiss: exitSelection,
 		layer: "screen",
 	});
-	dismissOnBackGesture({
-		active: () => deleteDialogOpen,
-		dismiss: () => {
-			deleteDialogOpen = false;
-		},
-	});
 
 	function pinSelected() {
 		const conversationIds = selection.values();

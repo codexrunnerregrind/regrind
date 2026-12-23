@@ -199,7 +199,6 @@
 						<Skeleton
 							class="aspect-3/4 h-auto max-h-photo w-full rounded-none"
 						/>
-
 						<div
 							class={[
 								"flex max-w-full flex-col gap-3.5 p-4",
@@ -257,6 +256,7 @@
 							{ourProfileId}
 							{displayName}
 							self={ourProfile}
+							locked={profile.profileType === "PARTIAL"}
 						/>
 						{#if !ourProfile}
 							<ProfileNote

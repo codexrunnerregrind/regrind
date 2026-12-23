@@ -35,6 +35,7 @@ vi.mock("#lib/ws.svelte.ts", async (importOriginal) => ({
 }));
 
 import { ApiError, ProfileOutOfReachError } from "#lib/api/api-error.ts";
+import { reactToMessage } from "#lib/api/messaging/messages.ts";
 import { Drafts } from "#lib/chat/drafts.svelte.ts";
 import { runningOn } from "#lib/test/platform.ts";
 import type {
@@ -455,5 +456,69 @@ describe("ConversationState send failures", () => {
 		expect(sendMessageMock).toHaveBeenCalledWith(
 			expect.objectContaining({ toUserId: PEER_ID }),
 		);
+	});
+});
+
+describe("ConversationState undoing a refused change", () => {
+	const page = (...ids: { id: string; at: number }[]) => ({
+		messages: ids.map(({ id, at }) => delivered(id, at)),
+		profile,
+		pageKey: null,
+		lastReadTimestamp: null,
+	});
+	const a = { id: "a", at: 1000 };
+	const b = { id: "b", at: 2000 };
+	const c = { id: "c", at: 3000 };
+	const d = { id: "d", at: 4000 };
+	const idsOf = (state: ConversationState) =>
+		state.messages.map((m) => m.messageId);
+
+	async function opened() {
+		getConversationMock.mockResolvedValue(page(c, b, a));
+		const state = create();
+		await flush();
+		return state;
+	}
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
+
+	it("takes back a reaction that could not be sent", async () => {
+		const state = await opened();
+		vi.mocked(reactToMessage).mockRejectedValueOnce(new Error("offline"));
+
+		await expect(
+			state.reactTo({ messageId: "b", reactionType: 1 }),
+		).rejects.toThrow("offline");
+
+		expect(state.messages[1]?.reactions).toEqual([]);
+	});
+
+	it("puts a message back in its place after newer ones arrived", async () => {
+		const state = await opened();
+		const { revert } = state.remove("c");
+		getConversationMock.mockResolvedValue(page(d, b, a));
+		await state.refresh();
+
+		revert();
+
+		expect(idsOf(state)).toEqual(["d", "c", "b", "a"]);
+		expect(updatePreviewMock.mock.lastCall?.[0]).toMatchObject({
+			timestamp: d.at,
+		});
+	});
+
+	it("keeps a deleted message away from a refresh that still has it, until the delete fails", async () => {
+		const state = await opened();
+		const { revert } = state.remove("b");
+		await state.refresh();
+		expect(idsOf(state)).toEqual(["c", "a"]);
+
+		revert();
+		expect(idsOf(state)).toEqual(["c", "b", "a"]);
+
+		await state.refresh();
+		expect(idsOf(state)).toEqual(["c", "b", "a"]);
 	});
 });

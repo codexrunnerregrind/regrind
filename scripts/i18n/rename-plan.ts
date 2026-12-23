@@ -2,6 +2,9 @@ import { globSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import { PLURAL_CATEGORIES } from "../../src/lib/i18n/syntax";
+import { ANDROID_MANIFEST } from "./android-strings";
+import { DESKTOP_MANIFEST } from "./desktop-strings";
+import { IOS_MANIFEST } from "./ios-strings";
 import { readLocaleFiles } from "./locale-files";
 import { moveMessage, renameLiterals } from "./move-message";
 import { isRecord } from "./source-messages";
@@ -17,9 +20,6 @@ export type RenamePlan = {
 type Rename = { from: string; to: string };
 
 const LOCALE_DIRECTORY = "src/lib/i18n/locales";
-const ANDROID_STRINGS = "src/lib/i18n/android-strings.json";
-const DESKTOP_STRINGS = "src/lib/i18n/desktop-strings.json";
-const IOS_STRINGS = "src/lib/i18n/ios-strings.json";
 const UNCAPTURABLE = "scripts/i18n-screenshots/uncapturable.json";
 const LITERAL_SOURCES = [
 	{ pattern: "src/**/*.{js,ts,svelte}", exclude: [] },
@@ -105,9 +105,9 @@ export function planRename({
 		to,
 	});
 	const literals = [
-		ANDROID_STRINGS,
-		DESKTOP_STRINGS,
-		IOS_STRINGS,
+		ANDROID_MANIFEST,
+		DESKTOP_MANIFEST,
+		IOS_MANIFEST,
 		...literalFiles(root),
 	].map((file) => {
 		const text = read(file);

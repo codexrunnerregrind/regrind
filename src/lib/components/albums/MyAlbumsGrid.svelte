@@ -163,10 +163,12 @@
 </div>
 
 <AlertDialog.Root
-	open={pendingDelete !== null}
-	onOpenChange={(open) => {
-		if (!open) pendingDelete = null;
-	}}
+	bind:open={
+		() => pendingDelete !== null,
+		(open) => {
+			if (!open) pendingDelete = null;
+		}
+	}
 >
 	<AlertDialog.Content>
 		<AlertDialog.Header>
